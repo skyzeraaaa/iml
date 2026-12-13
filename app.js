@@ -140,6 +140,7 @@ function copiarDiscord() {
 /* ---------- barra de navegação, gaveta do celular e rodapé ---------- */
 const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const tocavel = matchMedia("(hover: none)").matches;
+const fraco = tocavel || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
 
 function montarMolde(pagina) {
   const ativo = n => n.id === pagina || (n.sub || []).some(x => x.id === pagina);
@@ -193,7 +194,8 @@ function montarMolde(pagina) {
     $("#prog").style.transform = `scaleX(${alt > 0 ? Math.min(1, y / alt) : 0})`;
     const tt = $("#totop"); if (tt) tt.classList.toggle("on", y > 700);
   };
-  addEventListener("scroll", rolar, { passive: true }); rolar();
+  let pend = false;
+  addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; rolar(); }); } }, { passive: true }); rolar();
 
   const ft = document.createElement("footer");
   ft.innerHTML = `<div class="wrap"><div class="fgrid">
@@ -275,19 +277,9 @@ function efeitos() {
 
   // cartões inclinam e brilham seguindo o mouse
   inclinar();
-  if (!tocavel) {
-    // luz que segue o mouse no topo
-    document.querySelectorAll(".hero, .phero").forEach(h => h.addEventListener("pointermove", e => {
-      const r = h.getBoundingClientRect(); h.style.setProperty("--hx", (e.clientX - r.left) + "px"); h.style.setProperty("--hy", (e.clientY - r.top) + "px");
-    }));
-  }
-
-  // banner do topo das páginas com efeito de profundidade
-  const ph = $(".phero");
-  if (ph) addEventListener("scroll", () => { if (scrollY < 700) ph.style.setProperty("--py", scrollY * .35 + "px"); }, { passive: true });
 
   // brasas subindo no topo
-  document.querySelectorAll(".hero, .phero").forEach(brasas);
+  if (!fraco) document.querySelectorAll(".hero, .phero").forEach(brasas);
 }
 
 function inclinar() {
@@ -296,7 +288,9 @@ function inclinar() {
       if (el.dataset.tilt) return; el.dataset.tilt = 1; el.classList.add("tilt");
       el.insertAdjacentHTML("beforeend", '<i class="shine" aria-hidden="true"></i>');
       const forte = el.matches(".rank, .cta, .best, .track") ? 2.5 : 7;
+      let raf = 0;
       el.addEventListener("pointermove", e => {
+        if (raf) return; raf = requestAnimationFrame(() => raf = 0);
         const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
         el.style.setProperty("--rx", ((.5 - y) * forte).toFixed(2) + "deg"); el.style.setProperty("--ry", ((x - .5) * forte).toFixed(2) + "deg");
         el.style.setProperty("--mx", (x * 100).toFixed(1) + "%"); el.style.setProperty("--my", (y * 100).toFixed(1) + "%");
@@ -307,22 +301,24 @@ function inclinar() {
 
 function brasas(alvo) {
   const c = document.createElement("canvas"); c.className = "brasas"; c.setAttribute("aria-hidden", "true"); alvo.prepend(c);
-  const x = c.getContext("2d"); let W, H, vis = true, ps = [];
-  const dpr = Math.min(devicePixelRatio || 1, 1.5);
-  const tam = () => { W = alvo.clientWidth; H = alvo.clientHeight; c.width = W * dpr; c.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); };
-  const nova = (y) => ({ x: Math.random() * W, y: y ?? H + 10, r: .8 + Math.random() * 2.2, v: .25 + Math.random() * .8, o: Math.random() * 6.28, a: .35 + Math.random() * .6, h: 10 + Math.random() * 35 });
+  const x = c.getContext("2d"); let W, H, vis = true, ult = 0;
+  // brilho desenhado uma vez só e reaproveitado (bem mais leve)
+  const spr = [18, 30, 42].map(h => { const k = document.createElement("canvas"); k.width = k.height = 24; const g = k.getContext("2d"), r = g.createRadialGradient(12, 12, 0, 12, 12, 12);
+    r.addColorStop(0, `hsla(${h},100%,75%,1)`); r.addColorStop(.25, `hsla(${h},100%,55%,.9)`); r.addColorStop(1, `hsla(${h},100%,50%,0)`); g.fillStyle = r; g.fillRect(0, 0, 24, 24); return k; });
+  const tam = () => { W = c.width = alvo.clientWidth; H = c.height = alvo.clientHeight; };
+  const nova = y => ({ x: Math.random() * W, y: y ?? H + 10, s: 6 + Math.random() * 10, v: .5 + Math.random() * 1.2, o: Math.random() * 6.28, a: .4 + Math.random() * .6, k: Math.floor(Math.random() * 3) });
   tam(); addEventListener("resize", tam);
-  const n = Math.round(Math.min(55, W / 26)); for (let i = 0; i < n; i++) ps.push(nova(Math.random() * H));
+  const ps = Array.from({ length: Math.round(Math.min(28, W / 45)) }, () => nova(Math.random() * H));
   if ("IntersectionObserver" in window) new IntersectionObserver(es => vis = es[0].isIntersecting).observe(alvo);
   const loop = t => {
-    requestAnimationFrame(loop); if (!vis || document.hidden) return;
-    x.clearRect(0, 0, W, H); x.globalCompositeOperation = "lighter";
+    requestAnimationFrame(loop);
+    if (!vis || document.hidden || t - ult < 33) return; ult = t;
+    x.clearRect(0, 0, W, H);
     for (const p of ps) {
-      p.y -= p.v; p.x += Math.sin(t / 900 + p.o) * .35;
+      p.y -= p.v; p.x += Math.sin(t / 900 + p.o) * .5;
       if (p.y < -10) Object.assign(p, nova());
-      const f = Math.min(1, p.y / H + .15) * p.a;
-      x.fillStyle = `hsla(${p.h},100%,58%,${f})`; x.shadowColor = `hsla(${p.h},100%,50%,1)`; x.shadowBlur = 8;
-      x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.29); x.fill();
+      x.globalAlpha = Math.min(1, p.y / H + .15) * p.a;
+      x.drawImage(spr[p.k], p.x - p.s / 2, p.y - p.s / 2, p.s, p.s);
     }
   };
   requestAnimationFrame(loop);
@@ -566,7 +562,9 @@ R.musicas = () => {
   const viz = $("#viz"), vx = viz.getContext("2d");
   const desenhar = () => {
     requestAnimationFrame(desenhar);
-    const W = viz.width = viz.clientWidth * 1.5, H = viz.height = viz.clientHeight * 1.5;
+    if (document.hidden || (au.paused && performance.now() - (desenhar.u || 0) < 50)) return; desenhar.u = performance.now();
+    if (viz.width !== viz.clientWidth || viz.height !== viz.clientHeight) { viz.width = viz.clientWidth; viz.height = viz.clientHeight; }
+    const W = viz.width, H = viz.height;
     vx.clearRect(0, 0, W, H);
     const n = 48, bw = W / n;
     if (an && !au.paused) an.getByteFrequencyData(dados);

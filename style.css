@@ -579,14 +579,14 @@ body.saindo { opacity: 0; transition: opacity .22s ease; }
 /* aparecer ao rolar (sem brigar com a inclinação) */
 .reveal { opacity: 0; transform: none; transition: none; }
 .reveal.in { opacity: 1; animation: revelar .8s cubic-bezier(.2,.75,.2,1) var(--d, 0ms) both; }
-@keyframes revelar { from { opacity: 0; translate: 0 34px; scale: .96; filter: blur(4px); } to { opacity: 1; translate: 0 0; scale: 1; filter: none; } }
+@keyframes revelar { from { opacity: 0; translate: 0 34px; scale: .96; } to { opacity: 1; translate: 0 0; scale: 1; } }
 
 /* entrada do topo */
 .hero h1 > span, .hero p, .hero .ctas, .hero .perks, .phero .tag, .phero h1, .phero p { animation: subir .9s cubic-bezier(.2,.8,.2,1) both; }
 .hero h1 .l2 { animation-delay: .12s; } .hero h1 .l3 { animation-delay: .24s; }
 .hero p { animation-delay: .38s; } .hero .ctas { animation-delay: .5s; } .hero .perks { animation-delay: .62s; }
 .phero h1 { animation-delay: .1s; } .phero p { animation-delay: .22s; }
-@keyframes subir { from { opacity: 0; translate: 0 44px; filter: blur(8px); } to { opacity: 1; translate: 0 0; filter: none; } }
+@keyframes subir { from { opacity: 0; translate: 0 44px; } to { opacity: 1; translate: 0 0; } }
 .hero-art .badge { animation: subir .9s .5s cubic-bezier(.2,.8,.2,1) both, flutua 4.5s 1.4s ease-in-out infinite; }
 @keyframes flutua { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 .hero::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(520px circle at var(--hx, 70%) var(--hy, 40%), rgba(255,100,20,.14), transparent 60%); }
@@ -594,7 +594,7 @@ body.saindo { opacity: 0; transition: opacity .22s ease; }
 .hero > .brasas { position: absolute; z-index: 0; }
 .phero > .brasas { position: absolute; z-index: 1; }
 .brasas { inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.phero::before { transform: translateY(var(--py, 0px)) scale(1.06); will-change: transform; }
+
 
 /* cartões que inclinam com o mouse */
 .tilt { position: relative; transform: perspective(1000px) translateY(var(--lift, 0px)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) !important; transition: transform .25s ease-out, box-shadow .25s !important; }
@@ -775,3 +775,15 @@ a.person:hover { transform: translateY(-3px); border-color: rgba(255,90,40,.5); 
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .reveal { opacity: 1; }
 }
+
+/* ===================== DESEMPENHO ===================== */
+body::before { display: none !important; }
+.nav, .modal, .drawer { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.nav { background: rgba(12,6,6,.97); }
+.modal { background: rgba(0,0,0,.88); }
+.drawer { background: rgba(0,0,0,.75); }
+.hero::after { display: none; }
+.tilt { will-change: auto; }
+.tilt:hover { will-change: transform; }
+section, footer { content-visibility: auto; contain-intrinsic-size: auto 600px; }
+.hero, .phero, .evsec { content-visibility: visible; }
