@@ -383,11 +383,11 @@ R.hierarquia = () => {
       <div class="lbody"><img src="${bodyImg(m.nick)}" alt="" loading="lazy" onerror="this.src='${head(m.nick, 160)}'"></div>
       <div class="linfo"><span class="cargo" style="--c:${esc(c.cor || "#E10600")}">${svg("crown", "width:14px;height:14px")}${esc(c.nome)}</span>
         <h3>${esc(m.nick)}</h3><p class="ldisc">${m.discord ? "@" + esc(clean(m.discord)) : ""} ${plat(m.plataforma)}</p>
-        ${m.entrada ? `<p class="ldesde">${svg("clock", "width:13px;height:13px")}${esc(desde(m, true))}</p>` : ""}<p class="ldesc">${esc(c.descricao)}</p><span class="lver">Ver perfil${svg("right", "width:15px;height:15px")}</span></div></a>`).join("");
+        <p class="ldesc">${esc(c.descricao)}</p><span class="lver">Ver perfil${svg("right", "width:15px;height:15px")}</span></div></a>`).join("");
   // os outros cargos: um embaixo do outro, com os membros do lado
   $("#ranks").innerHTML = D.cargos.filter(c => !lid.includes(c)).map(c => {
     const ms = doCargo(c);
-    return `<div class="rank reveal" style="--c:${esc(c.cor || "#E10600")}"><div><h3>${esc(c.nome)}<span class="cnt">${ms.length}</span></h3><p>${esc(c.descricao)}</p></div>${people(ms.map(m => ({ ...m, recruta: false, _desde: true })))}</div>`;
+    return `<div class="rank reveal" style="--c:${esc(c.cor || "#E10600")}"><div><h3>${esc(c.nome)}<span class="cnt">${ms.length}</span></h3><p>${esc(c.descricao)}</p></div>${people(ms.map(m => ({ ...m, recruta: false })))}</div>`;
   }).join("");
   const caber = () => document.querySelectorAll(".lider.full h3").forEach(h => { h.style.fontSize = ""; let f = parseFloat(getComputedStyle(h).fontSize); while (h.scrollWidth > h.clientWidth && f > 15) { f -= 1; h.style.fontSize = f + "px"; } });
   caber(); addEventListener("resize", caber); if (document.fonts) document.fonts.ready.then(caber);
