@@ -117,10 +117,13 @@ const wave = (from, to) => `<div class="wave" style="--from:${from};--to:${to}">
 const mini = (src, cls) => `<img class="${cls}" src="thumbs/${esc(src)}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${esc(src)}'">`;
 const tipoEvento = e => /killer/i.test(e) ? "Killer" : /end|ovo/i.test(e) ? "End" : /guerra/i.test(e) ? "Guerra" : "Outros";
 
+const rosto = (ps, max = 5) => ps.length ? `<span class="rostos">${ps.slice(0, max).map(p => `<img src="${head(p.nick, 48)}" alt="" title="${esc(p.nick)}" loading="lazy">`).join("")}${ps.length > max ? `<b>+${ps.length - max}</b>` : ""}</span>` : "";
 function acard(c, i) {
   return `<article class="acard reveal" tabindex="0" data-i="${i}">
     <div class="pic">${c.print ? mini(c.print, "pimg") : "IML"}<div class="chips">${chipD(c)}${chipR(c)}</div></div>
-    <div class="info"><div><h3>${esc(c.titulo)}</h3><small>${esc(c.evento)}${c.quando ? " • " + c.quando.toLocaleDateString("pt-BR") : ""}</small></div><span class="go">${svg("zoom")}</span></div></article>`;
+    <div class="info"><small class="aev">${esc(c.evento)}${c.quando ? " • " + c.quando.toLocaleDateString("pt-BR") : ""}</small><h3>${esc(c.titulo)}</h3>
+      ${c.premio ? `<p class="aprem">${svg("trophy", "width:13px;height:13px")}${esc(c.premio)}</p>` : ""}
+      <div class="afoot">${rosto(c.pessoas)}<span class="go">${svg("zoom")}</span></div></div></article>`;
 }
 function ligarCards(root, lista) {
   root.querySelectorAll(".acard").forEach(el => {
@@ -292,7 +295,7 @@ function efeitos() {
 
 function inclinar() {
   if (reduz || tocavel) return;
-  document.querySelectorAll(".rule2, .pp-card, .lider, .feat, .acard, .rule, .mod, .fleet, .step, .best, .cta, .rank, .pcard, .track, .tl-card").forEach(el => {
+  document.querySelectorAll(".cdest, .rule2, .pp-card, .lider, .feat, .acard, .rule, .mod, .fleet, .step, .best, .cta, .rank, .pcard, .track, .tl-card").forEach(el => {
       if (el.dataset.tilt) return; el.dataset.tilt = 1; el.classList.add("tilt");
       el.insertAdjacentHTML("beforeend", '<i class="shine" aria-hidden="true"></i>');
       const forte = el.matches(".rank, .cta, .best, .track") ? 1.5 : 4;
@@ -400,15 +403,31 @@ R.hierarquia = () => {
 };
 
 R.conquistas = () => {
-  let filtro = "Todas";
+  let filtro = "Todas", ordem = "novas";
   const tipos = ["Todas", "Killer", "End", "Guerra", "Outros"].filter(t => t === "Todas" || D.conquistas.some(c => tipoEvento(c.evento) === t));
   const conta = t => t === "Todas" ? D.conquistas.length : D.conquistas.filter(c => tipoEvento(c.evento) === t).length;
+  const part = new Set(D.conquistas.flatMap(c => c.pessoas.map(p => p.nick.toLowerCase())));
+  $("#cstats").innerHTML = [[D.conquistas.filter(c => c.resultado === "Vitória").length, "vitórias", "trophy"], [conta("Killer"), "Killers", "sword"], [conta("End"), "eventos do End", "flame"], [conta("Guerra"), "Guerra", "shield"], [part.size, "jogadores participaram", "users"]]
+    .map(([n, l, ic]) => `<div class="hst"><span class="hi">${svg(ic)}</span><b data-count="${n}">0</b><span>${l}</span></div>`).join("");
+  const d = D.conquistas[0];
+  if (d) {
+    $("#destaque").innerHTML = `<article class="cdest reveal" tabindex="0">
+      <div class="cdpic">${d.print ? `<img src="${esc(d.print)}" alt="">` : ""}<div class="chips">${chipD(d)}${chipR(d)}</div></div>
+      <div class="cdinfo"><span class="tagline">${svg("flame", "width:14px;height:14px")}Conquista mais recente</span>
+        <small class="aev">${esc(d.evento)}${d.quando ? " • " + fmtData(d.quando) : ""}</small><h2>${esc(d.titulo)}</h2>
+        ${d.premio ? `<p class="aprem">${svg("trophy", "width:14px;height:14px")}${esc(d.premio)}</p>` : ""}<p class="cdtxt">${esc(d.descricao)}</p>
+        <div class="afoot">${rosto(d.pessoas, 8)}<span class="cdver">${svg("zoom", "width:15px;height:15px")}Ver o print</span></div></div></article>`;
+    const el = $(".cdest"); el.onclick = () => abrirConquista(d); el.onkeydown = e => { if (e.key === "Enter") abrirConquista(d); };
+  }
+  $("#corder").onchange = e => { ordem = e.target.value; draw(); };
   const draw = () => {
     $("#filters").innerHTML = tipos.map(t => `<button class="fbtn${t === filtro ? " on" : ""}" data-t="${t}">${t}<b>${conta(t)}</b></button>`).join("");
     document.querySelectorAll(".fbtn").forEach(b => b.onclick = () => { filtro = b.dataset.t; draw(); });
-    const lista = D.conquistas.filter(c => filtro === "Todas" || tipoEvento(c.evento) === filtro);
+    let lista = D.conquistas.filter(c => filtro === "Todas" || tipoEvento(c.evento) === filtro);
+    if (ordem === "antigas") lista = [...lista].reverse();
     $("#all").innerHTML = lista.map(acard).join("") || '<p class="empty">Nenhuma conquista aqui ainda.</p>';
-    ligarCards($("#all"), lista); document.querySelectorAll("#all .reveal").forEach((e, i) => { e.style.setProperty("--d", Math.min(i, 8) * 60 + "ms"); e.classList.add("in"); });
+    ligarCards($("#all"), lista);
+    document.querySelectorAll("#all .reveal").forEach((e, i) => { e.style.setProperty("--d", Math.min(i, 8) * 60 + "ms"); e.classList.add("in"); });
     if (window.inclinar) inclinar();
   };
   draw();
