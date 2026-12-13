@@ -372,29 +372,17 @@ body > * { position: relative; z-index: 1; }
 .menu a.on { color: #fff; }
 .menu a.on::after { background: linear-gradient(90deg, #E10600, #FFB020, #E10600); box-shadow: 0 0 10px rgba(255,90,0,.7); }
 
-/* ----- textos em degradê ----- */
-/* branco para vermelho: títulos */
-.title, .phero h1, .hero h1 .l3, .best h2, .box h2, .feat h3, .cta h3, .rule .num, .fleet h3 {
-  background-image: var(--gradt); -webkit-background-clip: text; background-clip: text; color: transparent !important; -webkit-text-fill-color: transparent; }
-/* vermelho sangue */
-.hero h1 .l1, .brand span, .fbrand span, .fleet .n, .sc b {
-  background-image: var(--sangue); -webkit-background-clip: text; background-clip: text; color: transparent !important; -webkit-text-fill-color: transparent; }
-/* fogo (amarelo > laranja > vermelho) com brilho passando */
-.hero h1 .l2, .phero h1 span, .cta h3 span {
-  background-image: linear-gradient(110deg, transparent 42%, rgba(255,255,255,.75) 50%, transparent 58%), var(--fogo);
-  background-size: 260% 100%, 100% 100%; background-repeat: no-repeat;
-  -webkit-background-clip: text; background-clip: text; color: transparent !important; -webkit-text-fill-color: transparent;
-  animation: brilho 5s ease-in-out infinite; }
-@keyframes brilho { 0%, 55% { background-position: 130% 0, 0 0; } 100% { background-position: -130% 0, 0 0; } }
-/* ouro: números e pontos */
-.best .pts b, .tot b, .perk b, .hours b, .top1 .rk, .top1 .sc b {
-  background-image: var(--ouro); -webkit-background-clip: text; background-clip: text; color: transparent !important; -webkit-text-fill-color: transparent; }
-/* escritas pequenas em amarelo */
+/* ----- textos: cores sólidas com sombra (sem degradê nas escritas) ----- */
+.title, .phero h1, .hero h1 .l3, .best h2, .box h2, .feat h3, .cta h3, .fleet h3 { color: #FFFFFF !important; }
+.hero h1 .l1, .brand span, .fbrand span, .fleet .n, .sc b { color: #FF2A1F !important; }
+.hero h1 .l2, .phero h1 span, .cta h3 span { color: #FFC21A !important; }
+.best .pts b, .tot b, .perk b, .hours b, .top1 .rk, .top1 .sc b { color: #FFC21A !important; }
 .brand small, .hero-art .badge small, .box .prem, .rule .lema, .fleet .ap { color: var(--gold) !important; }
 .acard small, .fleet h4 { color: #FF8A7F !important; }
-/* sombra e brilho dos títulos */
-.hero h1, .phero h1, .title { filter: drop-shadow(0 4px 0 rgba(0,0,0,.6)) drop-shadow(0 0 26px rgba(225,6,0,.32)); }
-.best h2, .box h2, .fleet .n, .best .pts b { filter: drop-shadow(0 3px 0 rgba(0,0,0,.6)); }
+.hero h1, .phero h1, .title { text-shadow: 0 4px 0 rgba(0,0,0,.55), 0 0 28px rgba(225,6,0,.35); }
+.hero h1 .l2, .phero h1 span, .cta h3 span { text-shadow: 0 4px 0 rgba(0,0,0,.55), 0 0 26px rgba(255,150,0,.35); }
+.hero h1 .l1 { text-shadow: 0 4px 0 rgba(0,0,0,.55), 0 0 26px rgba(225,6,0,.55); }
+.best h2, .box h2, .fleet .n, .best .pts b, .tot b, .feat h3, .cta h3 { text-shadow: 0 3px 0 rgba(0,0,0,.55); }
 .title .spark { color: #FFB020; filter: drop-shadow(0 0 8px rgba(255,90,0,.8)); }
 
 /* ----- botões ----- */
@@ -408,7 +396,7 @@ body > * { position: relative; z-index: 1; }
 /* ----- etiquetas e selos ----- */
 .phero .tag, .tagline, .ver { background: linear-gradient(90deg, #A00000, #FF2A1F 50%, #FF7A00); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 3px 0 #5A0000, 0 0 18px rgba(255,60,0,.35); text-shadow: 0 1px 0 rgba(0,0,0,.35); }
 .step::before { background: linear-gradient(180deg, #FFB020, #FF5A1F 35%, #E10600 65%, #7A0000); color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.4); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 4px 0 #5A0000, 0 0 22px rgba(255,60,0,.4); }
-.rule .num { background-color: transparent; border: 2px solid #E10600; box-shadow: inset 0 0 16px rgba(225,6,0,.35), 0 0 14px rgba(225,6,0,.25); }
+.rule .num { background: var(--grad) !important; color: #fff !important; border: 0 !important; text-shadow: 0 2px 0 rgba(0,0,0,.4); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 4px 0 #5A0000, 0 0 18px rgba(225,6,0,.35); }
 .toast { background: var(--grad); color: #fff; box-shadow: 0 4px 0 #5A0000, 0 0 24px rgba(225,6,0,.4); }
 .feat .fi { color: #FFB020; background: radial-gradient(circle at 50% 30%, rgba(255,90,0,.35), rgba(225,6,0,.08) 70%); border-color: rgba(255,90,0,.5); box-shadow: 0 0 18px rgba(225,6,0,.3); }
 .perk .pi, .mod .mi { color: #FFB020; background: linear-gradient(160deg, rgba(255,90,0,.3), rgba(140,0,0,.2)); border-color: rgba(255,90,0,.45); }
@@ -465,4 +453,43 @@ body > * { position: relative; z-index: 1; }
 .d-Intensa { background: linear-gradient(180deg, #FF3B2F, #8A0000); color: #fff; }
 .d-Insana { background: linear-gradient(180deg, #2A0000, #000); color: #FF5A4E; border-color: #E10600; }
 
-@media (prefers-reduced-motion: reduce) { .hero h1 .l2, .phero h1 span, .cta h3 span { animation: none; } }
+
+/* ===================== BANNER DO IMPÉRIO ===================== */
+/* início: o banner é a arte do topo (no PC) */
+.hero { background:
+  linear-gradient(90deg, #0B0707 0%, rgba(11,7,7,.96) 30%, rgba(11,7,7,.55) 50%, rgba(11,7,7,.08) 68%, rgba(11,7,7,.08) 86%, rgba(11,7,7,.6) 100%),
+  linear-gradient(180deg, rgba(11,7,7,.5) 0%, transparent 18%, transparent 72%, #0B0707 100%),
+  url("banner2.jpg") calc(50vw - 295px) 42% / auto 720px no-repeat, #0B0707 !important; }
+@media (min-width: 981px) {
+  .hero-art .skin, .hero-art .ring, .hero-art .emb { visibility: hidden; }
+  .hero-art .badge { bottom: 30px; right: 14%; }
+}
+
+/* topo das páginas: banner aparecendo, com o título por cima */
+.phero { padding: 96px 0 70px; }
+.phero::before { inset: 0; transform: none; filter: saturate(1.1) brightness(.85); background: url("banner2.jpg") center 32% / cover no-repeat; }
+.phero::after { background:
+  radial-gradient(ellipse 55% 65% at 50% 55%, rgba(11,7,7,.82), rgba(11,7,7,.35) 70%, transparent 100%),
+  linear-gradient(180deg, rgba(11,7,7,.55) 0%, rgba(11,7,7,.35) 45%, rgba(11,7,7,.8) 85%, #0B0707 100%); }
+.phero p { color: #E8D6D6; text-shadow: 0 2px 6px rgba(0,0,0,.8); }
+
+/* bloco "Pronto para entrar no Império?": banner do lado direito */
+.cta { position: relative; overflow: hidden; padding: 34px 36px; background:
+  linear-gradient(90deg, #1A0909 0%, #1A0909 30%, rgba(26,9,9,.7) 52%, rgba(26,9,9,.15) 80%, rgba(26,9,9,.35) 100%) padding-box,
+  url("banner2.jpg") right 38% / 64% auto no-repeat padding-box,
+  linear-gradient(#1A0909, #1A0909) padding-box,
+  linear-gradient(140deg, #FFB020, #E10600 30%, rgba(60,6,6,.8) 60%, #E10600) border-box !important; }
+
+@media (max-width: 980px) {
+  .hero { background:
+    linear-gradient(180deg, rgba(11,7,7,.55) 0%, rgba(11,7,7,.75) 40%, rgba(11,7,7,.96) 62%, #0B0707 100%),
+    url("banner2.jpg") center top / 170% auto no-repeat, #0B0707 !important; }
+  .phero { padding: 70px 0 50px; }
+}
+@media (max-width: 620px) {
+  .cta { padding: 24px; background:
+    linear-gradient(180deg, rgba(26,9,9,.55) 0%, rgba(26,9,9,.92) 45%, #1A0909 100%) padding-box,
+    url("banner2.jpg") center top / cover no-repeat padding-box,
+    linear-gradient(#1A0909, #1A0909) padding-box,
+    linear-gradient(140deg, #FFB020, #E10600 30%, rgba(60,6,6,.8) 60%, #E10600) border-box !important; }
+}
