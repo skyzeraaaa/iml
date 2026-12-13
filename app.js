@@ -728,10 +728,18 @@ R.musicas = () => {
   $("#vol").oninput = e => { setVol(+e.target.value); if (+e.target.value) ultVol = +e.target.value; };
   $("#bMute").onclick = () => setVol(au.volume > 0 && !au.muted ? 0 : ultVol || .8);
   setVol(.8);
-  $("#prog2").onclick = e => { if (!au.duration) return; const r = e.currentTarget.getBoundingClientRect(); au.currentTime = (e.clientX - r.left) / r.width * au.duration; };
+  // barra de tempo igual à do YouTube: clicar, segurar e arrastar
+  const barra = $("#prog2"); let arrastando = false;
+  const pos = e => { const r = barra.getBoundingClientRect(); return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); };
+  const pinta = k => { $("#fill2").style.width = k * 100 + "%"; $("#knob").style.left = k * 100 + "%"; if (au.duration) $("#tcur").textContent = fmt(k * au.duration); };
+  barra.addEventListener("pointerdown", e => { if (!au.src) tocar(atual); arrastando = true; barra.classList.add("segurando"); barra.setPointerCapture(e.pointerId); pinta(pos(e)); e.preventDefault(); });
+  barra.addEventListener("pointermove", e => { const r = barra.getBoundingClientRect(); const k = pos(e); $("#dica").textContent = fmt(k * (au.duration || 0)); $("#dica").style.left = k * 100 + "%"; if (arrastando) pinta(k); });
+  const soltar = e => { if (!arrastando) return; arrastando = false; barra.classList.remove("segurando"); const k = pos(e); if (au.duration) au.currentTime = k * au.duration; };
+  barra.addEventListener("pointerup", soltar); barra.addEventListener("pointercancel", soltar);
+  barra.addEventListener("keydown", e => { if (!au.duration) return; if (e.key === "ArrowRight") au.currentTime = Math.min(au.duration, au.currentTime + 5); if (e.key === "ArrowLeft") au.currentTime = Math.max(0, au.currentTime - 5); });
   ["play", "pause"].forEach(ev => au.addEventListener(ev, marcar));
   au.addEventListener("ended", () => { if (repetir) { au.currentTime = 0; au.play(); } else if (atual < ms.length - 1) tocar(atual + 1); else marcar(); });
-  au.addEventListener("timeupdate", () => { $("#fill2").style.width = (au.currentTime / au.duration * 100 || 0) + "%"; $("#tcur").textContent = fmt(au.currentTime); $("#tdur").textContent = fmt(au.duration); });
+  au.addEventListener("timeupdate", () => { if (arrastando) return; const k = au.currentTime / au.duration || 0; $("#fill2").style.width = k * 100 + "%"; $("#knob").style.left = k * 100 + "%"; $("#tcur").textContent = fmt(au.currentTime); $("#tdur").textContent = fmt(au.duration); barra.setAttribute("aria-valuenow", Math.round(k * 100)); });
   ms.forEach((m, i) => { const a = new Audio(); a.preload = "metadata"; a.src = m.arquivo; a.onloadedmetadata = () => { rows[i].querySelector(".tdur").textContent = fmt(a.duration); if (i === 0 && !au.src) $("#tdur").textContent = fmt(a.duration); }; });
   mostrar(); marcar();
 };
