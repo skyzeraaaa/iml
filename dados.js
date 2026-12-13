@@ -11,6 +11,8 @@
    Membros:
    - cargo e frota: escreva igual ao nome em Cargos e Frotas.
    - funcao: "Comandante" ou "Membro" (dentro da frota).
+   - entrada: data que entrou na IML, como "2026-02-08",
+     ou um texto, como "Desde a aliança".
    - tiers: crystal, sword, mace, axe, netherite_pot, smp, uhc, cart
      com HT1, LT1, HT2, LT2, HT3, LT3, HT4, LT4, HT5 ou LT5.
    Conquistas:
@@ -48,20 +50,20 @@ const DADOS = {
   ],
 
   Membros: [
-    { nick: "Skyzeraaaa", discord: "skyzeraaaa", plataforma: "PC", cargo: "Imperador", frota: "Primeira Frota", funcao: "Comandante", sword: "HT5" },
-    { nick: "LunnyZxzz_", discord: "lukezxzz_", plataforma: "PC Bomba", cargo: "Vice-Imperador", frota: "Primeira Frota", funcao: "Membro", sword: "HT5", crystal: "LT4", axe: "LT4", smp: "LT5", netherite_pot: "LT5", mace: "LT5", uhc: "LT5" },
-    { nick: "ryzyoz", discord: "ryzyoz", plataforma: "PC", cargo: "Sugas (Clã Aliado)", frota: "Primeira Frota", funcao: "Comandante", sword: "HT5" },
-    { nick: "LochyXx", discord: "lochyxx", plataforma: "PC", cargo: "Sugas (Clã Aliado)", frota: "Primeira Frota", funcao: "Membro" },
+    { nick: "Skyzeraaaa", entrada: "Fundador", discord: "skyzeraaaa", plataforma: "PC", cargo: "Imperador", frota: "Primeira Frota", funcao: "Comandante", sword: "HT5" },
+    { nick: "LunnyZxzz_", entrada: "2026-02-08", discord: "lukezxzz_", plataforma: "PC Bomba", cargo: "Vice-Imperador", frota: "Primeira Frota", funcao: "Membro", sword: "HT5", crystal: "LT4", axe: "LT4", smp: "LT5", netherite_pot: "LT5", mace: "LT5", uhc: "LT5" },
+    { nick: "ryzyoz", entrada: "Desde a aliança", discord: "ryzyoz", plataforma: "PC", cargo: "Sugas (Clã Aliado)", frota: "Primeira Frota", funcao: "Comandante", sword: "HT5" },
+    { nick: "LochyXx", entrada: "Desde a aliança", discord: "lochyxx", plataforma: "PC", cargo: "Sugas (Clã Aliado)", frota: "Primeira Frota", funcao: "Membro" },
     { nick: "lenyndocapa", discord: "porque0496", plataforma: "PC", cargo: "Capitães", frota: "Segunda Frota", funcao: "Comandante" },
-    { nick: "dark_trind", discord: "darak2_", plataforma: "Pojav", cargo: "Confiáveis" },
-    { nick: "Gatozedo", discord: ".gatozedo", plataforma: "Pojav", cargo: "Confiáveis" },
-    { nick: "DjThomasShelby", discord: "lgtizofx_", plataforma: "Pojav", cargo: "Confiáveis" },
-    { nick: "sr_lobodri", discord: "test_feijao", plataforma: "PC", cargo: "Confiáveis", frota: "Terceira Frota", funcao: "Comandante" },
-    { nick: "Itz_Castiel", discord: "thzin0008__77972", plataforma: "PC", cargo: "Membros" },
-    { nick: "NoobSingularGG", discord: "lekgat4z_45380", plataforma: "PC", cargo: "Recrutas" },
-    { nick: "Cekso", discord: "nerier_", plataforma: "PC", cargo: "Recrutas" },
+    { nick: "dark_trind", entrada: "2026-06-06", discord: "darak2_", plataforma: "Pojav", cargo: "Confiáveis" },
+    { nick: "Gatozedo", entrada: "Desde a fundação", discord: ".gatozedo", plataforma: "Pojav", cargo: "Confiáveis" },
+    { nick: "DjThomasShelby", entrada: "2026-05-17", discord: "lgtizofx_", plataforma: "Pojav", cargo: "Confiáveis" },
+    { nick: "sr_lobodri", entrada: "2026-05-02", discord: "test_feijao", plataforma: "PC", cargo: "Confiáveis", frota: "Terceira Frota", funcao: "Comandante" },
+    { nick: "Itz_Castiel", entrada: "2026-10-04", discord: "thzin0008__77972", plataforma: "PC", cargo: "Membros" },
+    { nick: "NoobSingularGG", entrada: "2026-11-24", discord: "lekgat4z_45380", plataforma: "PC", cargo: "Recrutas" },
+    { nick: "Cekso", entrada: "2026-11-26", discord: "nerier_", plataforma: "PC", cargo: "Recrutas" },
     { nick: "tutab3nd", discord: "natan_59322", plataforma: "PC", cargo: "Recrutas" },
-    { nick: "Shark_01", discord: "shark_44.", plataforma: "PC", cargo: "Recrutas" },
+    { nick: "Shark_01", entrada: "2026-12-05", discord: "shark_44.", plataforma: "PC", cargo: "Recrutas" },
   ],
 
   Frotas: [

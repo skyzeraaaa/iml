@@ -961,3 +961,8 @@ body::before { display: none !important; }
 @media (max-width: 1100px) { .rank .people { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 620px) { .rank .people { grid-template-columns: 1fr; } }
 .rank .pname > span { flex-wrap: wrap; white-space: normal; row-gap: 3px; font-size: 14px; word-break: break-word; }
+.desde { display: flex !important; align-items: center; gap: 4px; color: #FFA41B !important; font-size: 11px !important; font-weight: 700; margin-top: 1px; }
+.desde .ic { flex-shrink: 0; }
+.ldesde { display: flex; align-items: center; gap: 6px; color: #FFA41B; font-size: 13px; font-weight: 700; }
+.prof-info .disc + .disc { margin-top: -10px; }
+.prof-info .disc .ic { color: #FFA41B; }

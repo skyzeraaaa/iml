@@ -98,7 +98,13 @@ const fmtData = d => d ? d.toLocaleDateString("pt-BR") + " às " + d.toLocaleTim
 
 /* ---------- pedaços reaproveitados ---------- */
 const plat = p => p ? `<span class="plat plat-${esc(String(p).trim().replace(/\s+/g, "-"))}">${esc(p)}</span>` : "";
-const person = m => `<${m.cargo !== undefined ? `a href="perfil.html?nick=${encodeURIComponent(m.nick)}"` : "div"} class="person"><div class="ava"><img src="${head(m.nick, 80)}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${esc((clean(m.nick)[0] || "?").toUpperCase())}'))"></div><div class="pname"><span>${esc(m.nick)} ${plat(m.plataforma)}${m.recruta ? ' <span class="rec">Recruta</span>' : ""}</span>${m.discord ? `<small>@${esc(clean(m.discord))}</small>` : ""}</div></${m.cargo !== undefined ? "a" : "div"}>`;
+const person = m => `<${m.cargo !== undefined ? `a href="perfil.html?nick=${encodeURIComponent(m.nick)}"` : "div"} class="person"><div class="ava"><img src="${head(m.nick, 80)}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${esc((clean(m.nick)[0] || "?").toUpperCase())}'))"></div><div class="pname"><span>${esc(m.nick)} ${plat(m.plataforma)}${m.recruta ? ' <span class="rec">Recruta</span>' : ""}</span>${m.discord ? `<small>@${esc(clean(m.discord))}</small>` : ""}${m._desde && m.entrada ? `<small class="desde">${svg("clock", "width:11px;height:11px")}${esc(desde(m))}</small>` : ""}</div></${m.cargo !== undefined ? "a" : "div"}>`;
+const desde = (m, longo) => {
+  if (!m.entrada) return "";
+  const d = parseData(m.entrada);
+  if (!d) return /^fundador/i.test(m.entrada) ? "Fundador do Império" : String(m.entrada);
+  return longo ? `Na IML desde ${d.toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" })}` : `Desde ${d.toLocaleDateString("pt-BR", { month: "short", year: "numeric" }).replace(".", "").replace(" de ", " ")}`;
+};
 const people = l => l.length ? `<div class="people">${l.map(person).join("")}</div>` : '<p class="empty">Ninguém aqui ainda.</p>';
 const chipD = c => `<span class="chip d-${esc(c.dificuldade)}">${esc(c.dificuldade)}</span>`;
 const chipR = c => `<span class="chip r-${esc(c.resultado)}">${esc(c.resultado)}</span>`;
@@ -377,11 +383,11 @@ R.hierarquia = () => {
       <div class="lbody"><img src="${bodyImg(m.nick)}" alt="" loading="lazy" onerror="this.src='${head(m.nick, 160)}'"></div>
       <div class="linfo"><span class="cargo" style="--c:${esc(c.cor || "#E10600")}">${svg("crown", "width:14px;height:14px")}${esc(c.nome)}</span>
         <h3>${esc(m.nick)}</h3><p class="ldisc">${m.discord ? "@" + esc(clean(m.discord)) : ""} ${plat(m.plataforma)}</p>
-        <p class="ldesc">${esc(c.descricao)}</p><span class="lver">Ver perfil${svg("right", "width:15px;height:15px")}</span></div></a>`).join("");
+        ${m.entrada ? `<p class="ldesde">${svg("clock", "width:13px;height:13px")}${esc(desde(m, true))}</p>` : ""}<p class="ldesc">${esc(c.descricao)}</p><span class="lver">Ver perfil${svg("right", "width:15px;height:15px")}</span></div></a>`).join("");
   // os outros cargos: um embaixo do outro, com os membros do lado
   $("#ranks").innerHTML = D.cargos.filter(c => !lid.includes(c)).map(c => {
     const ms = doCargo(c);
-    return `<div class="rank reveal" style="--c:${esc(c.cor || "#E10600")}"><div><h3>${esc(c.nome)}<span class="cnt">${ms.length}</span></h3><p>${esc(c.descricao)}</p></div>${people(ms.map(m => ({ ...m, recruta: false })))}</div>`;
+    return `<div class="rank reveal" style="--c:${esc(c.cor || "#E10600")}"><div><h3>${esc(c.nome)}<span class="cnt">${ms.length}</span></h3><p>${esc(c.descricao)}</p></div>${people(ms.map(m => ({ ...m, recruta: false, _desde: true })))}</div>`;
   }).join("");
   const caber = () => document.querySelectorAll(".lider.full h3").forEach(h => { h.style.fontSize = ""; let f = parseFloat(getComputedStyle(h).fontSize); while (h.scrollWidth > h.clientWidth && f > 15) { f -= 1; h.style.fontSize = f + "px"; } });
   caber(); addEventListener("resize", caber); if (document.fonts) document.fonts.ready.then(caber);
@@ -506,7 +512,7 @@ R.perfil = () => {
       <div class="prof-info reveal">
         <div class="pchips"><span class="cargo" style="--c:${esc(cor)}">${svg("crown", "width:14px;height:14px")}${esc(m.cargo || "Membro")}</span>${plat(m.plataforma)}${m.recruta ? '<span class="rec">Recruta</span>' : ""}</div>
         <h2>${esc(m.nick)}</h2>
-        ${m.discord ? `<p class="disc">${svg("chat", "width:16px;height:16px")}@${esc(clean(m.discord))}</p>` : ""}
+        ${m.discord ? `<p class="disc">${svg("chat", "width:16px;height:16px")}@${esc(clean(m.discord))}</p>` : ""}${m.entrada ? `<p class="disc">${svg("clock", "width:16px;height:16px")}${esc(desde(m, true))}</p>` : ""}
         <div class="tot">
           <div><b data-count="${total(m)}">0</b><small>Pontos de tier</small></div>
           <div><b>${total(m) ? "#" + g.pos : "—"}</b><small>Posição geral</small></div>
