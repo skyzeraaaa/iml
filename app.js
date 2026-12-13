@@ -274,12 +274,24 @@ function animar() {
 }
 
 function efeitos() {
-  // transição suave ao trocar de página
-  document.addEventListener("click", e => {
-    const a = e.target.closest("a[href]"); if (!a || reduz) return;
-    const h = a.getAttribute("href");
-    if (!h || h.startsWith("#") || a.target === "_blank" || a.hasAttribute("download") || /^(https?:|mailto:)/.test(h) || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
-    e.preventDefault(); document.body.classList.add("saindo"); setTimeout(() => location.href = h, 230);
+  // troca de página rápida e fluida
+  const vt = CSS.supports && CSS.supports("view-transition-name", "a");
+  const interno = a => { const h = a && a.getAttribute("href"); return h && !h.startsWith("#") && a.target !== "_blank" && !a.hasAttribute("download") && !/^(https?:|mailto:)/.test(h); };
+  // páginas já carregadas antes do clique (o navegador prepara a próxima enquanto o mouse passa por cima)
+  if (HTMLScriptElement.supports && HTMLScriptElement.supports("speculationrules")) {
+    const sr = document.createElement("script"); sr.type = "speculationrules";
+    sr.textContent = JSON.stringify({ prerender: [{ where: { and: [{ href_matches: "/*" }, { not: { selector_matches: "[target=_blank], [download]" } }] }, eagerness: "moderate" }] });
+    document.head.appendChild(sr);
+  } else {
+    const feitos = new Set();
+    const pre = a => { if (!interno(a)) return; const u = a.href.split("#")[0]; if (feitos.has(u)) return; feitos.add(u); const l = document.createElement("link"); l.rel = "prefetch"; l.href = u; document.head.appendChild(l); };
+    document.addEventListener("pointerover", e => pre(e.target.closest("a[href]")), { passive: true });
+    document.addEventListener("touchstart", e => pre(e.target.closest("a[href]")), { passive: true });
+  }
+  // sem suporte à transição nativa: um fade bem curto
+  if (!vt) document.addEventListener("click", e => {
+    const a = e.target.closest("a[href]"); if (!interno(a) || reduz || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+    e.preventDefault(); document.body.classList.add("saindo"); setTimeout(() => location.href = a.href, 90);
   });
   addEventListener("pageshow", () => document.body.classList.remove("saindo"));
 

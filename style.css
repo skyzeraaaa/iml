@@ -1316,3 +1316,22 @@ a.rq:hover { border-color: rgba(225,6,0,.6); color: #fff; }
 .pl-prog:hover #dica, .pl-prog.segurando #dica { opacity: 1; }
 .pl-prog:focus-visible { outline: none; }
 .pl-prog:focus-visible .pl-trilho { box-shadow: 0 0 0 2px #fff; }
+
+/* ===================== TROCA DE PÁGINA RÁPIDA ===================== */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: vt-sai .18s ease both; }
+::view-transition-new(root) { animation: vt-entra .26s ease both; }
+@keyframes vt-sai { to { opacity: 0; } }
+@keyframes vt-entra { from { opacity: 0; transform: translateY(8px); } }
+.nav { view-transition-name: barra-topo; }
+::view-transition-group(barra-topo) { animation-duration: 0s; }
+body { animation: entrar .22s ease both; }
+@supports (view-transition-name: a) { body { animation: none; } }
+body.saindo { opacity: 0; transition: opacity .09s ease; }
+/* entradas do topo mais curtas */
+.hero h1 > span, .hero p, .hero .ctas, .hero .perks, .phero .tag, .phero h1, .phero p { animation-duration: .55s !important; }
+.hero h1 .l2 { animation-delay: .06s; } .hero h1 .l3 { animation-delay: .12s; }
+.hero p { animation-delay: .18s; } .hero .ctas { animation-delay: .24s; } .hero .perks { animation-delay: .3s; }
+.phero h1 { animation-delay: .05s; } .phero p { animation-delay: .1s; }
+.reveal.in { animation-duration: .6s; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }
