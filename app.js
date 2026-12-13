@@ -292,7 +292,7 @@ function efeitos() {
 
 function inclinar() {
   if (reduz || tocavel) return;
-  document.querySelectorAll(".pp-card, .lider, .feat, .acard, .rule, .mod, .fleet, .step, .best, .cta, .rank, .pcard, .track, .tl-card").forEach(el => {
+  document.querySelectorAll(".rule2, .pp-card, .lider, .feat, .acard, .rule, .mod, .fleet, .step, .best, .cta, .rank, .pcard, .track, .tl-card").forEach(el => {
       if (el.dataset.tilt) return; el.dataset.tilt = 1; el.classList.add("tilt");
       el.insertAdjacentHTML("beforeend", '<i class="shine" aria-hidden="true"></i>');
       const forte = el.matches(".rank, .cta, .best, .track") ? 1.5 : 4;
@@ -416,7 +416,12 @@ R.conquistas = () => {
 
 R.regras = () => {
   const rom = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
-  $("#rules").innerHTML = D.regras.map((r, i) => `<div class="rule reveal"><div class="num">${rom[i] || i + 1}</div><div><h3>${esc(r.titulo)}</h3><p class="quote">${esc(r.texto)}</p>${r.lema ? `<p class="lema">${esc(r.lema)}</p>` : ""}</div></div>`).join("");
+  const ico = t => /rival|domin/i.test(t) ? "sword" : /socorr|ajud|irmand/i.test(t) ? "users" : /obedi|ordem|ordens/i.test(t) ? "flag" : /respeit|superior/i.test(t) ? "crown" : /leal|trai/i.test(t) ? "heart" : "shield";
+  $("#rindex").innerHTML = D.regras.map((r, i) => `<a href="#regra-${i + 1}"><span>${rom[i] || i + 1}</span>${esc(r.titulo)}</a>`).join("");
+  $("#rules").innerHTML = D.regras.map((r, i) => `<article class="rule2 reveal" id="regra-${i + 1}">
+      <div class="rtop"><span class="rnum2">${rom[i] || i + 1}</span><span class="rico">${svg(ico(r.titulo))}</span></div>
+      <small class="rlab">Regra ${i + 1}</small><h3>${esc(r.titulo)}</h3><p class="rtxt">${esc(r.texto)}</p>
+      ${r.lema ? `<p class="rlema"><span>“</span>${esc(r.lema)}</p>` : ""}</article>`).join("");
 };
 
 R.mods = () => {
