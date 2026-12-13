@@ -434,8 +434,8 @@ document.getElementById("fleets").innerHTML = SITE.frotas.map(f =>
 
 document.getElementById("achievements").innerHTML = [...SITE.conquistas].sort((a, b) => b.data.localeCompare(a.data)).map(c =>
   `<div class="ach"><div class="pic" ${c.print ? `style="background-image:url('${esc(c.print)}')" data-img="${esc(c.print)}"` : ""}>${c.print ? "" : "IML"}</div>
-   <div class="body"><div class="meta"><span class="chip d-${esc(c.dificuldade)}">${esc(c.dificuldade)}</span><span class="chip r-${esc(c.resultado)}">${esc(c.resultado)}</span><span class="when">${esc(c.evento)} • ${fmtDate(c.data)}</span></div>
-   <h3>${esc(c.titulo)}</h3><p class="quote">${esc(c.descricao)}</p>${people(c.membros)}</div></div>`).join("") || '<p class="empty">Nenhuma conquista registrada ainda.</p>';
+   <div class="body"><div class="meta"><span class="chip d-${esc(c.dificuldade)}">${esc(c.dificuldade)}</span><span class="chip r-${esc(c.resultado)}">${esc(c.resultado)}</span><span class="when">${esc(c.evento)} • ${fmtDate(c.data)}${c.servidor ? ` • Servidor: <b style="color:var(--gold)">${esc(c.servidor)}</b>` : ""}</span></div>
+   <h3>${esc(c.titulo)}</h3>${c.premio ? `<p class="when" style="margin:-6px 0 10px;color:var(--gold)">${esc(c.premio)}</p>` : ""}<p class="quote">${esc(c.descricao)}</p>${people(c.membros)}</div></div>`).join("") || '<p class="empty">Nenhuma conquista registrada ainda.</p>';
 
 document.getElementById("modlist").innerHTML = SITE.mods.map(m =>
   `<div class="card mod"><div class="top2"><h3>${esc(m.nome)}</h3><span class="pill">v${esc(m.versao)}</span></div>
