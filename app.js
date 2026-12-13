@@ -165,8 +165,9 @@ function montarMolde(pagina) {
   const nav = document.createElement("header"); nav.className = "nav";
   nav.innerHTML = `<div class="wrap">
     <a href="index.html" class="brand"><img src="icon.png" alt=""><div><span>IML</span><small>IMPÉRIO</small></div></a>
-    <nav class="menu" id="menu"><span class="ind" aria-hidden="true"></span>${NAV.map(item).join("")}</nav>
+    <nav class="menu" id="menu"><span class="ind" aria-hidden="true"></span>${NAV.filter(n => n.id !== "recrutamento").map(item).join("")}</nav>
     <a class="dpill" id="navDiscord" target="_blank" rel="noopener"><span class="dot"></span>${svg("chat")}<span class="onl">Discord</span></a>
+    <a class="navcta${pagina === "recrutamento" ? " on" : ""}" href="recrutamento.html">${svg("flag", "width:16px;height:16px")}Entrar na IML</a>
     <button class="burger" id="burger" aria-label="Abrir menu" aria-expanded="false"><i></i><i></i><i></i></button>
   </div><div class="prog" id="prog"></div>`;
   document.body.prepend(nav);
@@ -174,8 +175,11 @@ function montarMolde(pagina) {
   const gav = document.createElement("div"); gav.className = "drawer"; gav.id = "drawer";
   gav.innerHTML = `<div class="dpanel">
     <div class="dhead"><img src="emblema.jpg" alt=""><div><b>IML</b><small>O Império</small></div></div>
-    <nav>${PAGINAS.map((p, i) => `<a href="${p.href}" style="--i:${i}"${p.id === pagina ? ' class="on"' : ""}><span class="di">${svg(p.ic)}</span>${p.nome}${svg("right", "width:16px;height:16px;margin-left:auto;opacity:.5")}</a>`).join("")}</nav>
-    <a class="btn btn-red" id="drawerDiscord" target="_blank" rel="noopener">${svg("chat")}Entrar no Discord</a></div>`;
+    <nav>${(() => { let k = 0; const lk = p => `<a href="${p.href}" style="--i:${k++}"${p.id === pagina ? ' class="on"' : ""}><span class="di">${svg(p.ic)}</span>${p.nome}${svg("right", "width:16px;height:16px;margin-left:auto;opacity:.5")}</a>`;
+      const soltos = NAV.filter(n => !n.sub && n.id !== "recrutamento"), grupos = NAV.filter(n => n.sub);
+      return `<small class="dsec">Navegação</small>${soltos.map(lk).join("")}` + grupos.map(g => `<small class="dsec">${g.nome}</small>${g.sub.map(lk).join("")}`).join(""); })()}</nav>
+    <a class="btn btn-gold" href="recrutamento.html">${svg("flag")}Entrar na IML</a>
+    <a class="btn btn-red" id="drawerDiscord" target="_blank" rel="noopener">${svg("chat")}<span class="donl">Entrar no Discord</span></a></div>`;
   document.body.appendChild(gav);
   const abrirGav = on => { gav.classList.toggle("on", on); document.body.classList.toggle("travado", on); $("#burger").classList.toggle("x", on); $("#burger").setAttribute("aria-expanded", on); };
   $("#burger").onclick = () => abrirGav(!gav.classList.contains("on"));
@@ -238,6 +242,7 @@ async function discordOnline() {
   }
   if (!d || !d.on) return;
   const p = $("#navDiscord"); p.classList.add("vivo"); p.querySelector(".onl").textContent = `${d.on} online`;
+  const dd = $(".donl"); if (dd) dd.textContent = `Discord • ${d.on} online agora`;
   p.title = `${d.on} online de ${d.tot} membros no Discord`;
   document.querySelectorAll("[data-dc-on]").forEach(e => { e.dataset.count = d.on; e.textContent = "0"; contar(e); });
   document.querySelectorAll("[data-dc-tot]").forEach(e => e.textContent = d.tot);
