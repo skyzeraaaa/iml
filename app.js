@@ -107,11 +107,12 @@ const tcls = t => { const m = norm(t).match(/[HL]T([1-5])/); return m ? "t" + m[
 const tier = (t, modo, big) => `<span class="tier ${tcls(t)}${big ? " big" : ""}">${modo ? `<i>${esc(modo)}</i>` : ""}${esc(norm(t) || "UNR")}</span>`;
 const total = m => MODOS.reduce((a, x) => a + pts(m[x.key]), 0);
 const wave = (from, to) => `<div class="wave" style="--from:${from};--to:${to}"></div>`;
+const mini = (src, cls) => `<img class="${cls}" src="thumbs/${esc(src)}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${esc(src)}'">`;
 const tipoEvento = e => /killer/i.test(e) ? "Killer" : /end|ovo/i.test(e) ? "End" : /guerra/i.test(e) ? "Guerra" : "Outros";
 
 function acard(c, i) {
   return `<article class="acard reveal" tabindex="0" data-i="${i}">
-    <div class="pic" ${c.print ? `style="background-image:url('${esc(c.print)}')"` : ""}>${c.print ? "" : "IML"}<div class="chips">${chipD(c)}${chipR(c)}</div></div>
+    <div class="pic">${c.print ? mini(c.print, "pimg") : "IML"}<div class="chips">${chipD(c)}${chipR(c)}</div></div>
     <div class="info"><div><h3>${esc(c.titulo)}</h3><small>${esc(c.evento)}${c.quando ? " • " + c.quando.toLocaleDateString("pt-BR") : ""}</small></div><span class="go">${svg("zoom")}</span></div></article>`;
 }
 function ligarCards(root, lista) {
@@ -295,7 +296,8 @@ function inclinar() {
         el.style.setProperty("--rx", ((.5 - y) * forte).toFixed(2) + "deg"); el.style.setProperty("--ry", ((x - .5) * forte).toFixed(2) + "deg");
         el.style.setProperty("--mx", (x * 100).toFixed(1) + "%"); el.style.setProperty("--my", (y * 100).toFixed(1) + "%");
       });
-      el.addEventListener("pointerleave", () => { el.style.setProperty("--rx", "0deg"); el.style.setProperty("--ry", "0deg"); });
+      el.addEventListener("pointerenter", () => el.classList.add("mexe"));
+      el.addEventListener("pointerleave", () => { el.style.setProperty("--rx", "0deg"); el.style.setProperty("--ry", "0deg"); setTimeout(() => { if (!el.matches(":hover")) el.classList.remove("mexe"); }, 260); });
     });
 }
 
@@ -609,7 +611,7 @@ R.historia = () => {
     const m = c.quando.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
     const cab = m !== mes ? `<div class="tl-mes reveal"><span>${esc(m)}</span></div>` : ""; mes = m;
     return `${cab}<div class="tl-item ${i % 2 ? "dir" : "esq"} reveal"><span class="tl-dot">${svg(tipoEvento(c.evento) === "Killer" ? "sword" : tipoEvento(c.evento) === "End" ? "flame" : tipoEvento(c.evento) === "Guerra" ? "shield" : "trophy")}</span>
-      <article class="tl-card" tabindex="0" data-i="${i}">${c.print ? `<div class="tl-pic" style="background-image:url('${esc(c.print)}')"></div>` : ""}
+      <article class="tl-card" tabindex="0" data-i="${i}">${c.print ? `<div class="tl-pic">${mini(c.print, "pimg")}</div>` : ""}
         <div class="tl-bd"><div class="meta">${chipD(c)}<span>${esc(c.evento)} • ${c.quando.toLocaleDateString("pt-BR")}</span></div><h3>${esc(c.titulo)}</h3>${c.premio ? `<p class="prem">${esc(c.premio)}</p>` : ""}<p>${esc(c.descricao)}</p></div></article></div>`;
   }).join("") + `<div class="tl-fim reveal"><img src="emblema.jpg" alt=""><b>E a história continua...</b><small>A próxima conquista pode ter o seu nome.</small><a class="btn btn-red" href="recrutamento.html">${svg("play")}Entrar para a IML</a></div>`;
   document.querySelectorAll(".tl-card").forEach(el => { const ab = () => abrirConquista(l[+el.dataset.i]); el.onclick = ab; el.onkeydown = e => { if (e.key === "Enter") ab(); }; });

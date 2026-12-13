@@ -787,3 +787,18 @@ body::before { display: none !important; }
 .tilt:hover { will-change: transform; }
 section, footer { content-visibility: auto; contain-intrinsic-size: auto 600px; }
 .hero, .phero, .evsec { content-visibility: visible; }
+
+/* desempenho 2: inclinação só durante o hover, sem mudar altura do menu, banners em camada própria */
+.tilt { transform: none !important; transition: transform .25s ease-out, box-shadow .25s !important; }
+.tilt.mexe { transform: perspective(1000px) translateY(var(--lift, 0px)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) !important; will-change: transform; }
+.tilt.mexe:hover { --lift: -6px; }
+.nav.rolou .wrap { height: 72px; }
+.phero::before { will-change: transform; transform: translateZ(0); }
+.hero { isolation: isolate; }
+.brasas { will-change: transform; }
+
+.pimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+.acard .pic, .tl-pic { position: relative; overflow: hidden; }
+.acard .pic .chips { z-index: 1; }
+.acard:hover .pic, .tl-card:hover .tl-pic { transform: none; }
+.acard:hover .pimg, .tl-card:hover .pimg { transform: scale(1.06); }
