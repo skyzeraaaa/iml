@@ -288,7 +288,7 @@ function inclinar() {
   document.querySelectorAll(".feat, .acard, .rule, .mod, .fleet, .step, .best, .cta, .rank, .pcard, .track, .tl-card").forEach(el => {
       if (el.dataset.tilt) return; el.dataset.tilt = 1; el.classList.add("tilt");
       el.insertAdjacentHTML("beforeend", '<i class="shine" aria-hidden="true"></i>');
-      const forte = el.matches(".rank, .cta, .best, .track") ? 2.5 : 7;
+      const forte = el.matches(".rank, .cta, .best, .track") ? 1.5 : 4;
       let raf = 0;
       el.addEventListener("pointermove", e => {
         if (raf) return; raf = requestAnimationFrame(() => raf = 0);
@@ -305,12 +305,12 @@ function brasas(alvo) {
   const c = document.createElement("canvas"); c.className = "brasas"; c.setAttribute("aria-hidden", "true"); alvo.prepend(c);
   const x = c.getContext("2d"); let W, H, vis = true, ult = 0;
   // brilho desenhado uma vez só e reaproveitado (bem mais leve)
-  const spr = [18, 30, 42].map(h => { const k = document.createElement("canvas"); k.width = k.height = 24; const g = k.getContext("2d"), r = g.createRadialGradient(12, 12, 0, 12, 12, 12);
+  const spr = [0, 4, 8].map(h => { const k = document.createElement("canvas"); k.width = k.height = 24; const g = k.getContext("2d"), r = g.createRadialGradient(12, 12, 0, 12, 12, 12);
     r.addColorStop(0, `hsla(${h},100%,75%,1)`); r.addColorStop(.25, `hsla(${h},100%,55%,.9)`); r.addColorStop(1, `hsla(${h},100%,50%,0)`); g.fillStyle = r; g.fillRect(0, 0, 24, 24); return k; });
   const tam = () => { W = c.width = alvo.clientWidth; H = c.height = alvo.clientHeight; };
   const nova = y => ({ x: Math.random() * W, y: y ?? H + 10, s: 6 + Math.random() * 10, v: .5 + Math.random() * 1.2, o: Math.random() * 6.28, a: .4 + Math.random() * .6, k: Math.floor(Math.random() * 3) });
   tam(); addEventListener("resize", tam);
-  const ps = Array.from({ length: Math.round(Math.min(28, W / 45)) }, () => nova(Math.random() * H));
+  const ps = Array.from({ length: Math.round(Math.min(18, W / 70)) }, () => nova(Math.random() * H));
   if ("IntersectionObserver" in window) new IntersectionObserver(es => vis = es[0].isIntersecting).observe(alvo);
   const loop = t => {
     requestAnimationFrame(loop);
@@ -570,7 +570,7 @@ R.musicas = () => {
     vx.clearRect(0, 0, W, H);
     const n = 48, bw = W / n;
     if (an && !au.paused) an.getByteFrequencyData(dados);
-    const gr = vx.createLinearGradient(0, H, 0, 0); gr.addColorStop(0, "#8A0000"); gr.addColorStop(.5, "#FF2A1F"); gr.addColorStop(1, "#FFC21A");
+    const gr = vx.createLinearGradient(0, H, 0, 0); gr.addColorStop(0, "#8A0000"); gr.addColorStop(.5, "#FF2A1F"); gr.addColorStop(1, "#FF3B30");
     vx.fillStyle = gr;
     for (let i = 0; i < n; i++) {
       const v = an && !au.paused ? dados[Math.floor(i * dados.length / n * .7)] / 255 : (.22 + .14 * Math.sin(performance.now() / 500 + i / 2.5));
