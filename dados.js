@@ -40,7 +40,7 @@ const DADOS = {
   Cargos: [
     { ordem: "1", nome: "Imperador", cor: "#D4843D", descricao: "O membro de cargo mais alto da IML. Em outras palavras, o dono do Império." },
     { ordem: "2", nome: "Vice-Imperador", cor: "#D4843D", descricao: "Os braços do Imperador: um é o direito e o outro o esquerdo. Ambos são considerados Imperadores." },
-    { ordem: "3", nome: "Sugas (Clã Aliado)", cor: "#B30000", descricao: "Aliados de confiança extrema, que caminham ao lado do Imperador." },
+    { ordem: "3", nome: "Sugas (Clã Aliado)", cor: "#FF3B30", descricao: "Aliados de confiança extrema, que caminham ao lado do Imperador." },
     { ordem: "4", nome: "Capitães", cor: "#E2531B", descricao: "Os responsáveis pelo clã enquanto os cargos acima estão off. Cada um tem a sua função dentro do Império." },
     { ordem: "5", nome: "Confiáveis", cor: "#00D8D2", descricao: "Os membros preciosos do clã, que têm a confiança de todos os cargos altos." },
     { ordem: "6", nome: "Membros", cor: "#00F8FF", descricao: "A base do Império. Aqui estão desde os mais fortes aos mais fracos, e sem eles o clã não funciona." },
