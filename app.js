@@ -566,20 +566,35 @@ function skin3d(nick) {
 }
 
 function listaMembros() {
-  let filtro = "Todos", busca = "";
+  let filtro = "Todos", busca = "", ordem = "cargo";
   const cargos = ["Todos", ...D.cargos.map(c => c.nome).filter(n => D.membros.some(m => String(m.cargo || "").trim().toLowerCase() === n.trim().toLowerCase()))];
-  $("#perfil").innerHTML = `<div class="mtools"><div class="filters" id="mf"></div><label class="search">${svg("search")}<input id="mq" placeholder="Buscar membro..." autocomplete="off"></label></div><div class="mgrid2" id="ml"></div>`;
+  const nCq = m => D.conquistas.filter(c => c.pessoas.some(p => p.nick.toLowerCase() === m.nick.toLowerCase())).length;
+  const ent = m => { const d = parseData(m.entrada); return d ? +d : (/funda/i.test(m.entrada || "") ? 1 : /alian/i.test(m.entrada || "") ? 2 : 0); };
+  const ORD = { cargo: "Hierarquia", pontos: "Mais pontos", conquistas: "Mais conquistas", novos: "Mais novos", nome: "A a Z" };
+  $("#perfil").innerHTML = `<div class="mtools2">
+      <div class="filters" id="mf"></div>
+      <div class="mright"><label class="msort">${svg("down", "width:14px;height:14px")}<select id="mo" aria-label="Ordenar">${Object.entries(ORD).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></label>
+      <label class="search">${svg("search")}<input id="mq" placeholder="Buscar membro ou Discord..." autocomplete="off"></label></div>
+    </div><p class="mcount" id="mc"></p><div class="mgrid2" id="ml"></div>`;
   const draw = () => {
     $("#mf").innerHTML = cargos.map(c => `<button class="fbtn${c === filtro ? " on" : ""}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
     document.querySelectorAll("#mf .fbtn").forEach(b => b.onclick = () => { filtro = b.dataset.c; draw(); });
     const l = D.membros.filter(m => (filtro === "Todos" || String(m.cargo || "").trim().toLowerCase() === filtro.trim().toLowerCase()) && (!busca || (m.nick + " " + (m.discord || "")).toLowerCase().includes(busca)))
-      .sort((a, b) => ordemCargo(a) - ordemCargo(b) || a.nick.localeCompare(b.nick));
+      .sort((a, b) => ordem === "pontos" ? total(b) - total(a) || ordemCargo(a) - ordemCargo(b)
+        : ordem === "conquistas" ? nCq(b) - nCq(a) || ordemCargo(a) - ordemCargo(b)
+        : ordem === "novos" ? ent(b) - ent(a)
+        : ordem === "nome" ? a.nick.localeCompare(b.nick)
+        : ordemCargo(a) - ordemCargo(b) || a.nick.localeCompare(b.nick));
+    $("#mc").innerHTML = `Mostrando <b>${l.length}</b> ${l.length === 1 ? "membro" : "membros"}${filtro !== "Todos" ? ` em <b>${esc(filtro)}</b>` : ""}`;
     $("#ml").innerHTML = l.map((m, i) => `<a class="pcard" href="perfil.html?nick=${encodeURIComponent(m.nick)}" style="--c:${esc(corCargo(m))};--i:${Math.min(i, 14)}">
       <div class="pbody"><img src="${bodyImg(m.nick)}" alt="" loading="lazy" onerror="this.src='${head(m.nick, 120)}'"></div>
-      <div class="pinfo"><b>${esc(m.nick)}</b><span class="cargo" style="--c:${esc(corCargo(m))}">${esc(m.cargo || "Membro")}</span><small>${plat(m.plataforma)}</small></div></a>`).join("") || '<p class="empty">Nenhum membro encontrado.</p>';
+      <div class="pinfo"><b>${esc(m.nick)}</b><span class="cargo" style="--c:${esc(corCargo(m))}">${esc(m.cargo || "Membro")}</span>
+        <small class="pdisc">${m.discord ? "@" + esc(clean(m.discord)) : "&nbsp;"} ${plat(m.plataforma)}</small></div>
+      <div class="pstats"><span><b>${total(m)}</b>pts de tier</span><span><b>${nCq(m)}</b>conquistas</span></div></a>`).join("") || '<p class="empty">Nenhum membro encontrado.</p>';
     if (window.inclinar) inclinar();
   };
   $("#mq").oninput = e => { busca = e.target.value.toLowerCase().trim(); draw(); };
+  $("#mo").onchange = e => { ordem = e.target.value; draw(); };
   draw();
 }
 
