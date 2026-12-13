@@ -292,7 +292,7 @@ function efeitos() {
 
 function inclinar() {
   if (reduz || tocavel) return;
-  document.querySelectorAll(".lider, .feat, .acard, .rule, .mod, .fleet, .step, .best, .cta, .rank, .pcard, .track, .tl-card").forEach(el => {
+  document.querySelectorAll(".pp-card, .lider, .feat, .acard, .rule, .mod, .fleet, .step, .best, .cta, .rank, .pcard, .track, .tl-card").forEach(el => {
       if (el.dataset.tilt) return; el.dataset.tilt = 1; el.classList.add("tilt");
       el.insertAdjacentHTML("beforeend", '<i class="shine" aria-hidden="true"></i>');
       const forte = el.matches(".rank, .cta, .best, .track") ? 1.5 : 4;
@@ -498,37 +498,52 @@ R.perfil = () => {
   const m = nick && D.porNick[nick.toLowerCase()];
   if (!m) return listaMembros();
   document.title = `IML | ${m.nick}`;
-  $("#ptag").textContent = m.cargo || "Membro";
-  $("#ptitle").innerHTML = esc(m.nick);
-  $("#psub").textContent = m.frota ? `${m.funcao || "Membro"} da ${m.frota}` : "Membro do Império";
   const g = rankGeral().find(x => x.m === m);
   const cqs = D.conquistas.filter(c => c.pessoas.some(p => p.nick.toLowerCase() === m.nick.toLowerCase()));
   const lista = [...D.membros].sort((a, b) => ordemCargo(a) - ordemCargo(b));
   const i = lista.indexOf(m), ant = lista[(i - 1 + lista.length) % lista.length], prox = lista[(i + 1) % lista.length];
   const cor = corCargo(m);
+  const cargo = D.cargos.find(c => c.nome.trim().toLowerCase() === String(m.cargo || "").trim().toLowerCase());
+  const frota = m.frota && D.frotas.find(f => f.nome.trim().toLowerCase() === m.frota.trim().toLowerCase());
+  const modos = MODOS.filter(x => pts(m[x.key]));
+  const melhor = [...modos].sort((a, b) => pts(m[b.key]) - pts(m[a.key]))[0];
+
+  // topo do perfil: skin em 3D e as informações principais
+  const ph = $(".phero"); ph.classList.add("pp-hero"); ph.style.setProperty("--c", cor);
+  ph.innerHTML = `<div class="wrap pp">
+    <div class="skin3d" style="--c:${esc(cor)}"><img class="skinfb" src="${bodyImg(m.nick)}" alt="Skin de ${esc(m.nick)}" onerror="this.src='${head(m.nick, 200)}'"><canvas id="sv"></canvas><span class="hint">Arraste para girar</span></div>
+    <div class="pp-info">
+      <div class="pchips"><span class="cargo" style="--c:${esc(cor)}">${svg(/imperador/i.test(m.cargo || "") ? "crown" : m.recruta ? "flag" : "shield", "width:14px;height:14px")}${esc(m.cargo || "Membro")}</span>${plat(m.plataforma)}</div>
+      <h1>${esc(m.nick)}</h1>
+      <div class="pp-linhas">
+        ${m.discord ? `<span>${svg("chat", "width:16px;height:16px")}@${esc(clean(m.discord))}</span>` : ""}
+        ${m.entrada ? `<span>${svg("clock", "width:16px;height:16px")}${esc(desde(m, true))}</span>` : ""}
+        ${frota ? `<span>${svg("flag", "width:16px;height:16px")}${esc(m.funcao || "Membro")} da ${esc(frota.nome)}</span>` : ""}
+      </div>
+      <div class="pp-stats">
+        <div><b data-count="${total(m)}">0</b><small>Pontos de tier</small></div>
+        <div><b>${total(m) ? "#" + g.pos : "—"}</b><small>Posição geral</small></div>
+        <div><b data-count="${cqs.length}">0</b><small>Conquistas</small></div>
+        <div><b>${melhor ? esc(norm(m[melhor.key])) : "—"}</b><small>${melhor ? "Melhor tier • " + esc(melhor.nome) : "Melhor tier"}</small></div>
+      </div>
+    </div></div>`;
+
   $("#perfil").innerHTML = `
-    <div class="prof-top">
-      <div class="skin3d reveal" style="--c:${esc(cor)}"><img class="skinfb" src="${bodyImg(m.nick)}" alt="Skin de ${esc(m.nick)}" onerror="this.src='${head(m.nick, 200)}'"><canvas id="sv"></canvas><span class="hint">Arraste para girar</span></div>
-      <div class="prof-info reveal">
-        <div class="pchips"><span class="cargo" style="--c:${esc(cor)}">${svg("crown", "width:14px;height:14px")}${esc(m.cargo || "Membro")}</span>${plat(m.plataforma)}${m.recruta ? '<span class="rec">Recruta</span>' : ""}</div>
-        <h2>${esc(m.nick)}</h2>
-        ${m.discord ? `<p class="disc">${svg("chat", "width:16px;height:16px")}@${esc(clean(m.discord))}</p>` : ""}${m.entrada ? `<p class="disc">${svg("clock", "width:16px;height:16px")}${esc(desde(m, true))}</p>` : ""}
-        <div class="tot">
-          <div><b data-count="${total(m)}">0</b><small>Pontos de tier</small></div>
-          <div><b>${total(m) ? "#" + g.pos : "—"}</b><small>Posição geral</small></div>
-          <div><b data-count="${cqs.length}">0</b><small>Conquistas</small></div>
-        </div>
-        ${m.frota ? `<div class="pfrota"><span class="fi">${svg("flag")}</span><div><b>${esc(m.frota)}</b><small>${esc(m.funcao || "Membro")}</small></div></div>` : ""}
-        <h4 class="ph4">Tiers de PvP</h4>
+    <div class="pp-grid">
+      <div class="pp-card reveal"><h3>${svg("sword")}Tiers de PvP<span class="pp-sub">${modos.length} de ${MODOS.length} modos</span></h3>
         <div class="mgrid">${MODOS.map(x => `<div class="mcell${pts(m[x.key]) ? " has" : ""}"><span>${x.nome}</span>${tier(m[x.key], "")}</div>`).join("")}</div>
+        <a class="pp-link" href="tiers.html">Ver o ranking completo${svg("right", "width:14px;height:14px")}</a></div>
+      <div class="pp-card reveal"><h3>${svg("crown")}Cargo e frota</h3>
+        <div class="pp-bloco" style="--c:${esc(cor)}"><b>${esc(m.cargo || "Membro")}</b><p>${esc(cargo ? cargo.descricao : "")}</p></div>
+        ${frota ? `<div class="pp-bloco"><b>${esc(frota.nome)} <small>${esc(frota.apelido || "")}</small></b><p>${esc(frota.missao)}</p><span class="pp-func">${esc(m.funcao || "Membro")}</span></div>` : `<div class="pp-bloco vazio"><p>Ainda não faz parte de nenhuma frota.</p></div>`}
       </div>
     </div>
-    <h3 class="ptitle">${svg("trophy")}Conquistas de ${esc(m.nick)}</h3>
-    <div class="cards" id="pcq">${cqs.length ? cqs.map(acard).join("") : '<p class="empty">Ainda não participou de nenhuma conquista registrada.</p>'}</div>
-    <div class="pnav">
-      <a class="btn btn-line btn-sm" href="perfil.html?nick=${encodeURIComponent(ant.nick)}">${svg("left")}${esc(ant.nick)}</a>
-      <a class="btn btn-ghost btn-sm" href="perfil.html">${svg("users")}Todos os membros</a>
-      <a class="btn btn-line btn-sm" href="perfil.html?nick=${encodeURIComponent(prox.nick)}">${esc(prox.nick)}${svg("right")}</a>
+    <h3 class="ptitle">${svg("trophy")}Conquistas<span class="pp-sub">${cqs.length}</span></h3>
+    <div class="cards" id="pcq">${cqs.length ? cqs.map(acard).join("") : '<p class="empty">Ainda não participou de nenhuma conquista registrada. A próxima pode ser a dele.</p>'}</div>
+    <div class="pp-nav">
+      <a class="pp-viz reveal" href="perfil.html?nick=${encodeURIComponent(ant.nick)}" style="--c:${esc(corCargo(ant))}">${svg("left")}<img src="${head(ant.nick, 80)}" alt=""><div><small>Anterior</small><b>${esc(ant.nick)}</b></div></a>
+      <a class="pp-todos" href="perfil.html">${svg("users")}Todos os membros</a>
+      <a class="pp-viz dir reveal" href="perfil.html?nick=${encodeURIComponent(prox.nick)}" style="--c:${esc(corCargo(prox))}"><div><small>Próximo</small><b>${esc(prox.nick)}</b></div><img src="${head(prox.nick, 80)}" alt="">${svg("right")}</a>
     </div>`;
   ligarCards($("#pcq"), cqs);
   skin3d(m.nick);
