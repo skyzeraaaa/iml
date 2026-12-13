@@ -1247,3 +1247,29 @@ a.rq:hover { border-color: rgba(225,6,0,.6); color: #fff; }
 @media (max-width: 860px) { .mods2 { grid-template-columns: 1fr; } .passos { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 520px) { .passos { grid-template-columns: 1fr; } }
 @media (max-width: 620px) { .hst { min-width: 0; flex-wrap: wrap; } .hst b { font-size: 19px; overflow-wrap: anywhere; } }
+
+/* ===================== RECRUTAMENTO ===================== */
+.status { display: flex; align-items: center; gap: 16px; padding: 20px 24px; border-radius: 20px; margin-bottom: 50px; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.08); }
+.status b { display: block; font-family: "Lilita One"; font-weight: 400; font-size: 22px; text-transform: uppercase; }
+.status small { color: var(--muted); font-size: 14px; }
+.sdot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; background: #777; }
+.status.aberto { border-color: rgba(59,234,122,.35); } .status.aberto .sdot { background: #3BEA7A; animation: pulsoV 1.8s infinite; } .status.aberto b { color: #fff; }
+.status.fechado .sdot { background: #E10600; }
+.sbtns { margin-left: auto; }
+.rtit { margin: 0 0 26px; }
+.steps + .rtit, .qgrid + .rtit { margin-top: 60px; }
+.qgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.qcard { display: flex; gap: 14px; align-items: flex-start; padding: 18px; border-radius: 18px; background: rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.07); }
+.qi { width: 42px; height: 42px; flex-shrink: 0; display: grid; place-items: center; border-radius: 12px; color: #FFA41B; background: rgba(255,164,27,.1); border: 1px solid rgba(255,164,27,.4); }
+.qcard h4 { font-family: "Lilita One"; font-weight: 400; font-size: 17px; text-transform: uppercase; margin-bottom: 2px; }
+.qcard p { color: var(--muted); font-size: 14px; line-height: 1.5; }
+.faq { max-width: 820px; margin: 0 auto; display: grid; gap: 10px; }
+.fq { border-radius: 16px; background: rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.07); overflow: hidden; transition: border-color .2s; }
+.fq.on { border-color: rgba(225,6,0,.5); }
+.fq button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; background: none; border: 0; color: #fff; cursor: pointer; text-align: left; font: 700 15px Inter; }
+.fq button span { width: 28px; height: 28px; flex-shrink: 0; display: grid; place-items: center; border-radius: 8px; font-size: 20px; color: #FFA41B; background: rgba(255,164,27,.1); transition: transform .3s; }
+.fq.on button span { transform: rotate(45deg); }
+.fq p { max-height: 0; padding: 0 20px; color: #D9C4C4; font-size: 14px; line-height: 1.6; transition: max-height .35s ease, padding .35s ease; }
+.fq.on p { max-height: 200px; padding: 0 20px 18px; }
+@media (max-width: 860px) { .qgrid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 620px) { .qgrid { grid-template-columns: 1fr; } .status { flex-wrap: wrap; } .sbtns { margin-left: 0; width: 100%; } .sbtns .btn { width: 100%; } }

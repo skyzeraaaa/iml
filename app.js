@@ -474,6 +474,21 @@ R.recrutamento = () => {
   $("#convite").textContent = D.discord.replace(/^https?:\/\//, "");
   $("#hSemana").textContent = D.cfg.horario_semana || "-";
   $("#hFds").textContent = D.cfg.horario_fds || "-";
+  // atendimento aberto ou fechado agora (horário de Brasília)
+  const faixa = t => { const m = String(t || "").match(/(\d{1,2}):(\d{2}).*?(\d{1,2}):(\d{2})/); if (!m) return null; const a = +m[1] * 60 + +m[2]; let b = +m[3] * 60 + +m[4]; if (b <= a) b += 1440; return [a, b, `${m[1].padStart(2, "0")}:${m[2]}`, `${m[3].padStart(2, "0")}:${m[4]}`]; };
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/Sao_Paulo", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  const dias = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], dia = dias.indexOf(p.weekday), agora = +p.hour * 60 + +p.minute;
+  const doDia = d => faixa(d === 0 || d === 6 ? D.cfg.horario_fds : D.cfg.horario_semana);
+  const hoje = doDia(dia), ontem = doDia((dia + 6) % 7), amanha = doDia((dia + 1) % 7);
+  const aberto = (hoje && agora >= hoje[0] && agora < hoje[1]) || (ontem && ontem[1] > 1440 && agora < ontem[1] - 1440);
+  const st = $("#status");
+  if (hoje || amanha) {
+    st.classList.add(aberto ? "aberto" : "fechado");
+    st.querySelector("b").textContent = aberto ? "Atendimento aberto agora" : "Atendimento fechado agora";
+    st.querySelector("small").textContent = aberto ? `A equipe está respondendo. Aberto até ${(hoje && agora >= hoje[0] ? hoje : ontem)[3]}.`
+      : hoje && agora < hoje[0] ? `Abre hoje às ${hoje[2]}. Você pode abrir o atendimento mesmo assim.` : amanha ? `Abre amanhã às ${amanha[2]}. Você pode abrir o atendimento mesmo assim.` : "";
+  }
+  document.querySelectorAll(".faq button").forEach(b => b.onclick = () => { const it = b.parentElement, on = !it.classList.contains("on"); it.classList.toggle("on", on); b.setAttribute("aria-expanded", on); });
 };
 
 R.tiers = () => {
