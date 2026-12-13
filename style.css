@@ -894,3 +894,4 @@ body::before { display: none !important; }
   .lider { grid-template-columns: 110px 1fr; } .lbody img { height: 150px; }
   .rank2 { padding: 16px; } .mgrid3 { grid-template-columns: 1fr; }
 }
+@media (max-width: 620px) { .hstats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .hst { padding: 8px 10px 8px 8px; gap: 8px; } .hst span:last-child { font-size: 12px; line-height: 1.2; } }
