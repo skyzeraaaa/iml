@@ -380,7 +380,7 @@ R.hierarquia = () => {
         <h3>${esc(m.nick)}</h3><p class="ldisc">${m.discord ? "@" + esc(clean(m.discord)) : ""} ${plat(m.plataforma)}</p>
         <p class="ldesc">${esc(c.descricao)}</p><span class="lver">Ver perfil${svg("right", "width:15px;height:15px")}</span></div></a>`).join("");
   const mcard = m => `<a class="mcard" href="perfil.html?nick=${encodeURIComponent(m.nick)}"><img src="${head(m.nick, 96)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
-      <div><b>${esc(m.nick)}</b><small>${m.discord ? "@" + esc(clean(m.discord)) : "&nbsp;"}</small><span class="mtags">${plat(m.plataforma)}${m.frota ? `<span class="ftag">${esc(m.frota)}${/comand/i.test(m.funcao || "") ? " • Comandante" : ""}</span>` : ""}</span></div></a>`;
+      <div><b>${esc(m.nick)}</b><small>${m.discord ? "@" + esc(clean(m.discord)) : "&nbsp;"}</small><span class="mtags">${plat(m.plataforma)}</span></div></a>`;
   $("#ranks").innerHTML = resto.map(c => {
     const ms = doCargo(c), n = D.cargos.indexOf(c) + 1;
     return `<div class="rank2 reveal" style="--c:${esc(c.cor || "#E10600")}"><div class="rhead"><span class="rnum">${String(n).padStart(2, "0")}</span>
