@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IML | Império</title>
+<meta name="description" content="Site oficial do clã IML, o Império. Hierarquia, conquistas, tiers de PvP e recrutamento.">
+<link rel="icon" href="favicon.png">
+<meta property="og:title" content="IML | Império">
+<meta property="og:description" content="Site oficial do clã IML, o Império. Hierarquia, conquistas, tiers de PvP e recrutamento.">
+<meta property="og:image" content="banner2.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="inicio">
+
+<section class="hero"><div class="wrap">
+  <div>
+    <h1><span class="l1">Um clã.</span><span class="l2">Uma irmandade.</span><span class="l3">Um Império.</span></h1>
+    <p>A IML é o Império: um clã de Minecraft que vive de PvP, eventos e lealdade. Aqui ninguém luta sozinho, cada frota tem a sua missão e cada vitória fica registrada.</p>
+    <div class="ctas"><a href="recrutamento.html" class="btn btn-red"><svg class="ic" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>Entrar para a IML</a><a data-discord target="_blank" rel="noopener" class="btn btn-line"><svg class="ic" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>Nosso Discord</a></div>
+    <div class="perks" id="stats"></div>
+  </div>
+  <div class="hero-art"><div class="ring"></div><img class="emb" src="emblema.jpg" alt=""><img class="skin" id="heroSkin" alt="Skin do Imperador"><div class="badge" id="heroBadge"></div></div>
+</div></section>
+<div class="wave" style="--from:var(--bg);--to:var(--bg2)"></div>
+<section class="s-bg2"><div class="wrap">
+  <h2 class="title"><svg class="ic spark" viewBox="0 0 24 24"><path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></svg>O Império<svg class="ic spark" viewBox="0 0 24 24"><path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></svg></h2>
+  <p class="sub">Tudo o que move a IML, em um só lugar.</p>
+  <div class="feats">
+    <a href="hierarquia.html" class="feat reveal"><div class="fi"><svg class="ic" viewBox="0 0 24 24"><path d="M2 7l5 5 5-8 5 8 5-5-2 12H4z"/></svg></div><h3>Hierarquia e frotas</h3><p>Do Imperador aos recrutas, e as três frotas que dominam os eventos.</p></a>
+    <a href="conquistas.html" class="feat reveal"><div class="fi"><svg class="ic" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg></div><h3>Conquistas</h3><p>Killers, guerras e ovos do dragão. Cada vitória do Império, com print e data.</p></a>
+    <a href="tiers.html" class="feat reveal"><div class="fi"><svg class="ic" viewBox="0 0 24 24"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></svg></div><h3>Tiers de PvP</h3><p>O ranking dos membros em Crystal, Sword, Mace, Axe e outros modos.</p></a>
+  </div>
+</div></section>
+<div class="wave" style="--from:var(--bg2);--to:var(--band2)"></div>
+<section class="s-band"><div class="wrap">
+  <h2 class="title"><svg class="ic spark" viewBox="0 0 24 24"><path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></svg>Últimas conquistas<svg class="ic spark" viewBox="0 0 24 24"><path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></svg></h2>
+  <p class="sub">As vitórias mais recentes do Império.</p>
+  <div class="cards" id="ultimas"><p class="loading">Carregando...</p></div>
+  <div class="center"><a href="conquistas.html" class="btn btn-ghost">Ver todas as conquistas</a></div>
+</div></section>
+<div class="wave" style="--from:var(--band2);--to:var(--bg2)"></div>
+<section class="s-bg2" style="padding-top:20px"><div class="wrap"><div class="cta reveal"><img src="emblema.jpg" alt=""><div><h3>Pronto para entrar <span>no Império?</span></h3><p>Abra um atendimento na Central de Recrutamento do nosso Discord.</p></div><a href="recrutamento.html" class="btn btn-red"><svg class="ic" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>Quero entrar</a></div></div></section>
+<script src="dados.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
