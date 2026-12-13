@@ -461,19 +461,21 @@ R.tiers = () => {
   const rank = k => { let last = null, pos = 0; return [...D.membros].map(m => ({ m, s: score(m, k) })).sort((a, b) => b.s - a.s || a.m.nick.localeCompare(b.m.nick)).map((x, i) => { if (x.s !== last) { pos = i + 1; last = x.s; } return { ...x, pos }; }); };
   const nomeModo = k => (MODOS.find(x => x.key === k) || {}).nome || "Geral";
   const topo = () => {
-    const r = rank("geral"), b = r[0];
-    if (!b || !b.s) { $("#best").innerHTML = `<span class="tagline">${svg("crown", "width:14px;height:14px")}Melhor do momento</span><h2>Em breve</h2><p class="disc">Os tiers dos membros ainda estão sendo adicionados.</p>`; }
-    else {
-      const ts = MODOS.filter(x => pts(b.m[x.key])).sort((x, y) => pts(b.m[y.key]) - pts(b.m[x.key])).slice(0, 4);
-      $("#best").innerHTML = `<img class="body" src="${bodyImg(b.m.nick)}" alt="" onerror="this.remove()"><span class="tagline">${svg("crown", "width:14px;height:14px")}Melhor do momento</span>
-        <h2>${esc(b.m.nick)}</h2><p class="disc">@${esc(clean(b.m.discord))} ${plat(b.m.plataforma)}</p>
-        <div class="score"><div class="pts"><b>${b.s}</b><small>Pontuação total</small></div><div class="chips">${ts.map(x => tier(b.m[x.key], x.nome)).join("")}</div></div>
-        <button class="btn btn-line btn-sm" style="align-self:flex-start;margin-top:16px" onclick="perfil('${esc(b.m.nick)}')">Ver perfil completo</button>`;
-      const h = $("#best h2"); let s = parseFloat(getComputedStyle(h).fontSize); while (h.scrollWidth > h.clientWidth && s > 24) { s -= 2; h.style.fontSize = s + "px"; }
-    }
-    const cores = ["#D8D8D8", "#E08A3C", "#C9B5B5"];
-    $("#rivals").innerHTML = r.slice(1, 4).filter(x => x.s).map((x, i) => `<div class="rival" style="--c:${cores[i]}" onclick="perfil('${esc(x.m.nick)}')"><span class="pos">#${x.pos}</span><img src="${head(x.m.nick, 88)}" alt=""><div><div class="nm">${esc(x.m.nick)}</div><div class="p">${x.s} pontos</div></div></div>`).join("")
-      || `<div class="rival" style="--c:#5A2426"><div><div class="nm">Em breve</div><div class="p">Os próximos colocados aparecem aqui.</div></div></div>`;
+    const r = rank("geral").filter(x => x.s);
+    const comTier = r.length, nTiers = D.membros.reduce((a, m) => a + MODOS.filter(x => pts(m[x.key])).length, 0);
+    const maior = D.membros.flatMap(m => MODOS.filter(x => pts(m[x.key])).map(x => norm(m[x.key]))).sort((a, b) => pts(b) - pts(a))[0];
+    $("#tstats").innerHTML = [[comTier, "membros com tier", "users"], [nTiers, "tiers conquistados", "trophy"], [MODOS.length, "modos de PvP", "sword"], [maior || "—", "maior tier do clã", "crown"]]
+      .map(([n, l, ic]) => `<div class="hst"><span class="hi">${svg(ic)}</span><b${typeof n === "number" ? ` data-count="${n}"` : ""}>${typeof n === "number" ? 0 : esc(n)}</b><span>${l}</span></div>`).join("");
+    const top = r.slice(0, 3);
+    if (!top.length) { $("#podio").innerHTML = '<p class="empty" style="text-align:center">Os tiers dos membros ainda estão sendo adicionados.</p>'; return; }
+    const ord = top.length === 3 ? [top[1], top[0], top[2]] : top.length === 2 ? [top[1], top[0]] : [top[0]];
+    $("#podio").innerHTML = ord.map(x => {
+      const ts = MODOS.filter(k => pts(x.m[k.key])).sort((a, b) => pts(x.m[b.key]) - pts(x.m[a.key])).slice(0, 3);
+      return `<button class="pod p${x === top[0] ? 1 : x === top[1] ? 2 : 3}" onclick="perfil('${esc(x.m.nick)}')" style="--c:${esc(corCargo(x.m))}">
+        <span class="pmed">${x === top[0] ? svg("crown", "width:16px;height:16px") : ""}#${x.pos}</span>
+        <img class="pbd" src="${bodyImg(x.m.nick)}" alt="" onerror="this.src='${head(x.m.nick, 160)}'">
+        <div class="pbase"><b class="pnick">${esc(x.m.nick)}</b><span class="ppts"><b>${x.s}</b> pontos</span><span class="ptiers">${ts.map(k => tier(x.m[k.key], k.nome)).join("")}</span></div></button>`;
+    }).join("");
   };
   const abas = () => {
     $("#modes").innerHTML = [{ key: "geral", nome: "Geral" }, ...MODOS].map(x => `<button class="mode${x.key === modo ? " on" : ""}" data-k="${x.key}">${x.key === "geral" ? svg("trophy") : ""}${x.nome}${x.key === "geral" ? "" : `<b>${D.membros.filter(m => pts(m[x.key])).length}</b>`}</button>`).join("");
@@ -481,8 +483,12 @@ R.tiers = () => {
   };
   const linhas = () => {
     $("#colTier").textContent = modo === "geral" ? "Tiers" : "Tier em " + nomeModo(modo);
-    let r = rank(modo); if (modo !== "geral") r = r.filter(x => x.s);
+    let r = rank(modo);
+    const zeros = modo === "geral" ? r.filter(x => !x.s) : [];
+    r = r.filter(x => x.s);
+    $("#semtier").innerHTML = zeros.length && !busca ? `<h4>${svg("clock", "width:16px;height:16px")}Ainda sem tier <span>${zeros.length}</span></h4><div class="stg">${zeros.map(x => `<button class="stp" onclick="perfil('${esc(x.m.nick)}')"><img src="${head(x.m.nick, 64)}" alt="" loading="lazy"><span>${esc(x.m.nick)}</span></button>`).join("")}</div>` : "";
     if (busca) r = r.filter(x => (x.m.nick + " " + (x.m.discord || "")).toLowerCase().includes(busca));
+    if (busca) { const zb = zeros.filter(x => (x.m.nick + " " + (x.m.discord || "")).toLowerCase().includes(busca)); r = r.concat(zb); }
     if (!r.length) { $("#rows").innerHTML = `<p class="empty" style="text-align:center;padding:30px">${busca ? "Nenhum jogador encontrado." : `Nenhum membro tem tier em ${esc(nomeModo(modo))} ainda.`}</p>`; return; }
     $("#rows").innerHTML = r.map((x, i) => {
       const tt = modo === "geral" ? (MODOS.filter(k => pts(x.m[k.key])).sort((a, b) => pts(x.m[b.key]) - pts(x.m[a.key])).map(k => tier(x.m[k.key], k.nome)).join("") || tier("", "")) : tier(x.m[modo], "", true);

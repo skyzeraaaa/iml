@@ -1109,3 +1109,40 @@ body::before { display: none !important; }
 .ctools .filters { margin: 0; justify-content: flex-start; }
 @media (max-width: 860px) { .cdest { grid-template-columns: 1fr; } .cdpic { min-height: 220px; } .cdinfo { padding: 22px; } }
 @media (max-width: 620px) { .ctools .msort, .ctools .msort select { width: 100%; } }
+
+/* ===================== TIERS ===================== */
+#tstats { margin-bottom: 30px; }
+.podio { display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; gap: 18px; max-width: 980px; margin: 0 auto 50px; }
+.pod { position: relative; display: flex; flex-direction: column; align-items: center; border: 0; padding: 0; background: none; color: #fff; cursor: pointer; font: inherit; }
+.pmed { position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 2; display: inline-flex; align-items: center; gap: 5px; font-family: "Lilita One"; font-size: 18px; padding: 4px 14px; border-radius: 999px; color: #fff; background: #2A1616; border: 1px solid rgba(255,255,255,.12); }
+.p1 .pmed { background: var(--grad); border-color: transparent; box-shadow: 0 0 20px rgba(225,6,0,.5); }
+.pbd { height: 210px; margin-top: 30px; image-rendering: pixelated; filter: drop-shadow(0 14px 18px rgba(0,0,0,.6)); transition: transform .35s cubic-bezier(.3,1.5,.5,1); position: relative; z-index: 1; }
+.p1 .pbd { height: 260px; }
+.pod:hover .pbd { transform: translateY(-8px) scale(1.04); }
+.pbase { width: 100%; margin-top: -14px; padding: 26px 16px 18px; border-radius: 20px 20px 14px 14px; text-align: center; border: 2px solid transparent;
+  background: linear-gradient(180deg, #241012, #110808) padding-box, linear-gradient(160deg, rgba(255,255,255,.25), rgba(60,8,8,.6) 50%) border-box; }
+.p1 .pbase { padding-top: 34px; padding-bottom: 26px; background: radial-gradient(ellipse at 50% 0%, rgba(225,6,0,.35), transparent 70%) padding-box, linear-gradient(180deg, #2A0F10, #110808) padding-box, linear-gradient(160deg, #E10600, rgba(60,8,8,.6) 50%, #E10600) border-box; }
+.pnick { display: block; font-family: "Lilita One"; font-weight: 400; font-size: 22px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p1 .pnick { font-size: 28px; }
+.ppts { display: block; color: var(--muted); font-size: 13px; font-weight: 700; margin: 2px 0 10px; }
+.ppts b { font-family: "Lilita One"; font-weight: 400; font-size: 22px; color: #fff; }
+.ptiers { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+.semtier { margin-top: 26px; }
+.semtier h4 { display: flex; align-items: center; gap: 8px; font-family: "Lilita One"; font-weight: 400; font-size: 18px; text-transform: uppercase; color: #fff; margin-bottom: 12px; }
+.semtier h4 .ic { color: #FFA41B; }
+.semtier h4 span { font-family: Inter; font-size: 12px; font-weight: 800; color: var(--muted); background: rgba(255,255,255,.06); border-radius: 20px; padding: 2px 9px; }
+.stg { display: flex; flex-wrap: wrap; gap: 8px; }
+.stp { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border-radius: 12px; cursor: pointer; color: #E8D6D6; font: 700 13px Inter; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.07); transition: border-color .2s, color .2s; }
+.stp:hover { color: #fff; border-color: rgba(225,6,0,.6); }
+.stp img { width: 30px; height: 30px; border-radius: 7px; image-rendering: pixelated; }
+.tinfo { display: grid; grid-template-columns: 1fr 1.2fr; gap: 24px; align-items: center; margin-top: 34px; padding: 22px 24px; border-radius: 20px; background: rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.07); }
+.tinfo h4 { font-family: "Lilita One"; font-weight: 400; font-size: 18px; text-transform: uppercase; margin-bottom: 6px; }
+.tinfo p { color: var(--muted); font-size: 14px; line-height: 1.6; }
+.tinfo p b { color: #fff; }
+.tinfo .legend { margin: 0; }
+@media (max-width: 760px) {
+  .podio { gap: 8px; } .pbd { height: 130px; } .p1 .pbd { height: 165px; }
+  .pnick, .p1 .pnick { font-size: 15px; } .ppts b { font-size: 17px; } .ptiers { display: none; } .pbase { padding: 20px 6px 12px; } .p1 .pbase { padding: 24px 6px 16px; }
+  .pmed { font-size: 14px; padding: 3px 10px; }
+  .tinfo { grid-template-columns: 1fr; }
+}

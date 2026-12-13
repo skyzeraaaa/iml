@@ -26,13 +26,13 @@
 <section class="phero"><span class="tag">Ranking de PvP</span><h1>Tiers <span>de PvP</span></h1><p>Os tiers que os membros da IML conquistaram nas tierlists. Clique em um jogador para ver o perfil.</p></section>
 <div class="wave" style="--from:var(--bg);--to:var(--bg2)"></div>
 <section class="s-bg2"><div class="wrap">
-  <div class="tgrid"><div class="best" id="best"></div><div class="side"><h3>Concorrentes</h3><div id="rivals" style="display:grid;gap:12px"></div>
-    <div class="how"><b>Como funciona:</b> cada tier vale pontos, e a soma de todos os modos dá a pontuação do jogador. <b>HT</b> é High Tier (alto) e <b>LT</b> é Low Tier (baixo).</div></div></div>
-  <div style="height:40px"></div>
+  <div class="hstats reveal" id="tstats"></div>
+  <div class="podio reveal" id="podio"></div>
   <div class="lbhead"><div class="modes" id="modes"></div><label class="search"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="q" placeholder="Buscar jogador..." autocomplete="off"></label></div>
   <div class="thead"><span>Rank</span><span>Jogador</span><span id="colTier">Tiers</span><span>Pontos</span></div>
   <div class="trows" id="rows"><p class="loading">Carregando...</p></div>
-  <div class="legend" id="legend"></div>
+  <div class="semtier" id="semtier"></div>
+  <div class="tinfo reveal"><div><h4>Como funciona</h4><p>Cada tier vale pontos, e a soma de todos os modos dá a pontuação do jogador. <b>HT</b> é High Tier (alto) e <b>LT</b> é Low Tier (baixo). Clique em um jogador para ver todos os tiers dele.</p></div><div class="legend" id="legend"></div></div>
 </div></section>
 <script src="dados.js"></script>
 <script src="app.js"></script>
