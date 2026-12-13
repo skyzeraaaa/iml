@@ -9,15 +9,23 @@ const MODOS = [
 ];
 const PONTOS = { HT1: 60, LT1: 45, HT2: 30, LT2: 20, HT3: 10, LT3: 6, HT4: 4, LT4: 3, HT5: 2, LT5: 1 };
 
-const PAGINAS = [
-  { href: "index.html", id: "inicio", nome: "Início" },
-  { href: "hierarquia.html", id: "hierarquia", nome: "Hierarquia" },
-  { href: "conquistas.html", id: "conquistas", nome: "Conquistas" },
-  { href: "tiers.html", id: "tiers", nome: "Tiers" },
-  { href: "regras.html", id: "regras", nome: "Regras" },
-  { href: "mods.html", id: "mods", nome: "Mods" },
-  { href: "recrutamento.html", id: "recrutamento", nome: "Recrutamento" },
+const NAV = [
+  { href: "index.html", id: "inicio", nome: "Início", ic: "home" },
+  { nome: "O Clã", ic: "crown", sub: [
+    { href: "hierarquia.html", id: "hierarquia", nome: "Hierarquia", ic: "crown", desc: "Cargos e frotas do Império" },
+    { href: "perfil.html", id: "perfil", nome: "Membros", ic: "users", desc: "O perfil de cada membro" },
+    { href: "regras.html", id: "regras", nome: "Regras", ic: "shield", desc: "As leis do Império" },
+    { href: "historia.html", id: "historia", nome: "História", ic: "clock", desc: "A linha do tempo da IML" },
+  ] },
+  { href: "conquistas.html", id: "conquistas", nome: "Conquistas", ic: "trophy" },
+  { href: "tiers.html", id: "tiers", nome: "Tiers", ic: "sword" },
+  { nome: "Mídia", ic: "music", sub: [
+    { href: "musicas.html", id: "musicas", nome: "Músicas", ic: "music", desc: "Os hinos da IML" },
+    { href: "mods.html", id: "mods", nome: "Mods", ic: "box", desc: "Os mods do Império" },
+  ] },
+  { href: "recrutamento.html", id: "recrutamento", nome: "Recrutamento", ic: "flag" },
 ];
+const PAGINAS = NAV.flatMap(n => n.sub || [n]);
 
 /* ---------- utilidades ---------- */
 const $ = s => document.querySelector(s);
@@ -42,6 +50,14 @@ const I = {
   play: '<path d="M7 4l13 8-13 8z" fill="currentColor"/>',
   spark: '<path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>',
   heart: '<path d="M12 21s-8-5-8-11a5 5 0 0 1 8-4 5 5 0 0 1 8 4c0 6-8 11-8 11z"/>',
+  home: '<path d="M3 11l9-8 9 8M5 9v12h14V9"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
+  music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  down: '<path d="M6 9l6 6 6-6"/>',
+  left: '<path d="M15 6l-6 6 6 6"/>',
+  right: '<path d="M9 6l6 6-6 6"/>',
+  pause: '<path d="M7 4h4v16H7zM13 4h4v16h-4z" fill="currentColor"/>',
+  vol: '<path d="M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/>',
   zoom: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/>',
 };
 const svg = (k, st = "") => `<svg class="ic" viewBox="0 0 24 24"${st ? ` style="${st}"` : ""}>${I[k] || I.box}</svg>`;
@@ -63,6 +79,7 @@ function preparar(raw) {
     frotas: ord(raw.Frotas || []).filter(f => f.nome),
     regras: (raw.Regras || []).filter(r => r.titulo),
     mods: (raw.Mods || []).filter(m => m.nome),
+    musicas: (raw.Musicas || []).filter(m => m.titulo),
     discord: cfg.discord || "#",
   };
 }
@@ -80,7 +97,7 @@ const fmtData = d => d ? d.toLocaleDateString("pt-BR") + " às " + d.toLocaleTim
 
 /* ---------- pedaços reaproveitados ---------- */
 const plat = p => p ? `<span class="plat plat-${esc(String(p).trim().replace(/\s+/g, "-"))}">${esc(p)}</span>` : "";
-const person = m => `<div class="person"><div class="ava"><img src="${head(m.nick, 80)}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${esc((clean(m.nick)[0] || "?").toUpperCase())}'))"></div><div class="pname"><span>${esc(m.nick)} ${plat(m.plataforma)}${m.recruta ? ' <span class="rec">Recruta</span>' : ""}</span>${m.discord ? `<small>@${esc(clean(m.discord))}</small>` : ""}</div></div>`;
+const person = m => `<${m.cargo !== undefined ? `a href="perfil.html?nick=${encodeURIComponent(m.nick)}"` : "div"} class="person"><div class="ava"><img src="${head(m.nick, 80)}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${esc((clean(m.nick)[0] || "?").toUpperCase())}'))"></div><div class="pname"><span>${esc(m.nick)} ${plat(m.plataforma)}${m.recruta ? ' <span class="rec">Recruta</span>' : ""}</span>${m.discord ? `<small>@${esc(clean(m.discord))}</small>` : ""}</div></${m.cargo !== undefined ? "a" : "div"}>`;
 const people = l => l.length ? `<div class="people">${l.map(person).join("")}</div>` : '<p class="empty">Ninguém aqui ainda.</p>';
 const chipD = c => `<span class="chip d-${esc(c.dificuldade)}">${esc(c.dificuldade)}</span>`;
 const chipR = c => `<span class="chip r-${esc(c.resultado)}">${esc(c.resultado)}</span>`;
@@ -120,31 +137,217 @@ function copiarDiscord() {
   try { navigator.clipboard.writeText(D.discord).then(show, show); } catch (e) { show(); }
 }
 
-/* ---------- menu e rodapé ---------- */
+/* ---------- barra de navegação, gaveta do celular e rodapé ---------- */
+const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const tocavel = matchMedia("(hover: none)").matches;
+
 function montarMolde(pagina) {
+  const ativo = n => n.id === pagina || (n.sub || []).some(x => x.id === pagina);
+  const item = n => n.sub
+    ? `<div class="dd${ativo(n) ? " on" : ""}"><button class="ml" aria-haspopup="true" aria-expanded="false">${n.nome}${svg("down", "width:14px;height:14px")}</button>
+        <div class="ddm">${n.sub.map(x => `<a href="${x.href}"${x.id === pagina ? ' class="on" aria-current="page"' : ""}><span class="di">${svg(x.ic)}</span><span><b>${x.nome}</b><small>${x.desc}</small></span></a>`).join("")}</div></div>`
+    : `<a class="ml${ativo(n) ? " on" : ""}" href="${n.href}"${ativo(n) ? ' aria-current="page"' : ""}>${n.nome}</a>`;
+
   const nav = document.createElement("header"); nav.className = "nav";
   nav.innerHTML = `<div class="wrap">
     <a href="index.html" class="brand"><img src="icon.png" alt=""><div><span>IML</span><small>IMPÉRIO</small></div></a>
-    <nav class="menu" id="menu">${PAGINAS.map(p => `<a href="${p.href}"${p.id === pagina ? ' class="on" aria-current="page"' : ""}>${p.nome}</a>`).join("")}</nav>
-    <a class="btn btn-red btn-sm" id="navDiscord" target="_blank" rel="noopener">${svg("chat")}Discord</a>
-    <button class="burger" aria-label="Abrir menu" onclick="document.getElementById('menu').classList.toggle('open')">MENU</button></div>`;
+    <nav class="menu" id="menu"><span class="ind" aria-hidden="true"></span>${NAV.map(item).join("")}</nav>
+    <a class="dpill" id="navDiscord" target="_blank" rel="noopener"><span class="dot"></span>${svg("chat")}<span class="onl">Discord</span></a>
+    <button class="burger" id="burger" aria-label="Abrir menu" aria-expanded="false"><i></i><i></i><i></i></button>
+  </div><div class="prog" id="prog"></div>`;
   document.body.prepend(nav);
+
+  const gav = document.createElement("div"); gav.className = "drawer"; gav.id = "drawer";
+  gav.innerHTML = `<div class="dpanel">
+    <div class="dhead"><img src="emblema.jpg" alt=""><div><b>IML</b><small>O Império</small></div></div>
+    <nav>${PAGINAS.map((p, i) => `<a href="${p.href}" style="--i:${i}"${p.id === pagina ? ' class="on"' : ""}><span class="di">${svg(p.ic)}</span>${p.nome}${svg("right", "width:16px;height:16px;margin-left:auto;opacity:.5")}</a>`).join("")}</nav>
+    <a class="btn btn-red" id="drawerDiscord" target="_blank" rel="noopener">${svg("chat")}Entrar no Discord</a></div>`;
+  document.body.appendChild(gav);
+  const abrirGav = on => { gav.classList.toggle("on", on); document.body.classList.toggle("travado", on); $("#burger").classList.toggle("x", on); $("#burger").setAttribute("aria-expanded", on); };
+  $("#burger").onclick = () => abrirGav(!gav.classList.contains("on"));
+  gav.onclick = e => { if (e.target === gav) abrirGav(false); };
+
+  // menus suspensos
+  nav.querySelectorAll(".dd").forEach(dd => {
+    const b = dd.querySelector("button");
+    b.onclick = e => { e.stopPropagation(); const on = !dd.classList.contains("open"); nav.querySelectorAll(".dd").forEach(x => { x.classList.remove("open"); x.querySelector("button").setAttribute("aria-expanded", false); }); dd.classList.toggle("open", on); b.setAttribute("aria-expanded", on); };
+    if (!tocavel) { dd.onmouseenter = () => dd.classList.add("open"); dd.onmouseleave = () => dd.classList.remove("open"); }
+  });
+  document.addEventListener("click", () => nav.querySelectorAll(".dd.open").forEach(x => x.classList.remove("open")));
+
+  // indicador que desliza atrás dos links
+  const ind = nav.querySelector(".ind"), menu = $("#menu");
+  const mover = el => { if (!el) { ind.style.opacity = 0; return; } const r = el.getBoundingClientRect(), m = menu.getBoundingClientRect(); ind.style.opacity = 1; ind.style.width = r.width + "px"; ind.style.transform = `translateX(${r.left - m.left}px)`; };
+  const atual = () => menu.querySelector(".ml.on") || menu.querySelector(".dd.on > .ml");
+  menu.querySelectorAll(".ml").forEach(el => el.addEventListener("mouseenter", () => mover(el)));
+  menu.addEventListener("mouseleave", () => mover(atual()));
+  addEventListener("load", () => mover(atual())); setTimeout(() => mover(atual()), 300); addEventListener("resize", () => mover(atual()));
+
+  // barra some ao descer, volta ao subir, e mostra o progresso da página
+  let ult = 0;
+  const rolar = () => {
+    const y = scrollY, alt = document.documentElement.scrollHeight - innerHeight;
+    nav.classList.toggle("rolou", y > 12);
+    nav.classList.toggle("some", y > 320 && y > ult && !gav.classList.contains("on"));
+    ult = y;
+    $("#prog").style.transform = `scaleX(${alt > 0 ? Math.min(1, y / alt) : 0})`;
+    const tt = $("#totop"); if (tt) tt.classList.toggle("on", y > 700);
+  };
+  addEventListener("scroll", rolar, { passive: true }); rolar();
+
   const ft = document.createElement("footer");
   ft.innerHTML = `<div class="wrap"><div class="fgrid">
     <div><div class="fbrand"><img src="icon.png" alt=""><div><span>IML</span> Império</div></div><p>O Império vence unido.<br>Um por todos, todos pelo Império.</p></div>
-    <div><h4>Navegação</h4>${PAGINAS.slice(0, 4).map(p => `<a href="${p.href}">${p.nome}</a>`).join("")}</div>
-    <div><h4>Clã</h4>${PAGINAS.slice(4).map(p => `<a href="${p.href}">${p.nome}</a>`).join("")}</div>
+    <div><h4>Navegação</h4>${["inicio", "conquistas", "tiers", "recrutamento"].map(id => PAGINAS.find(p => p.id === id)).map(p => `<a href="${p.href}">${p.nome}</a>`).join("")}</div>
+    <div><h4>Clã</h4>${["hierarquia", "perfil", "regras", "historia", "musicas", "mods"].map(id => PAGINAS.find(p => p.id === id)).map(p => `<a href="${p.href}">${p.nome}</a>`).join("")}</div>
     <div><h4>Comunidade</h4><a id="footDiscord" target="_blank" rel="noopener">Discord da IML</a><a href="#" onclick="copiarDiscord();return false">Copiar convite</a></div>
   </div><div class="fbottom"><span>© ${new Date().getFullYear()} IML. Todos os direitos reservados.</span><span>Não somos afiliados à Mojang Studios.</span></div></div>`;
   document.body.appendChild(ft);
-  document.body.insertAdjacentHTML("beforeend", `<div class="toast" id="toast">Convite copiado!</div><button class="totop" id="totop" aria-label="Voltar ao topo" onclick="scrollTo({top:0})">${svg("up")}</button>`);
-  addEventListener("scroll", () => $("#totop").classList.toggle("on", scrollY > 700), { passive: true });
-  addEventListener("keydown", e => { if (e.key === "Escape") fecharModal(); });
+  document.body.insertAdjacentHTML("beforeend", `<div class="toast" id="toast">Convite copiado!</div><button class="totop" id="totop" aria-label="Voltar ao topo" onclick="scrollTo({top:0,behavior:'smooth'})">${svg("up")}</button>`);
+  addEventListener("keydown", e => { if (e.key === "Escape") { fecharModal(); abrirGav(false); } });
 }
+
+/* ---------- quantas pessoas online no Discord ---------- */
+async function discordOnline() {
+  const cod = String(D.discord).split("/").pop();
+  if (!cod || cod === "#") return;
+  let d = null;
+  try { d = JSON.parse(sessionStorage.getItem("iml_dc") || "null"); if (d && Date.now() - d.t > 300000) d = null; } catch (e) {}
+  if (!d) {
+    try {
+      const r = await fetch(`https://discord.com/api/v10/invites/${cod}?with_counts=true`);
+      const j = await r.json();
+      d = { on: j.approximate_presence_count, tot: j.approximate_member_count, t: Date.now() };
+      try { sessionStorage.setItem("iml_dc", JSON.stringify(d)); } catch (e) {}
+    } catch (e) { return; }
+  }
+  if (!d || !d.on) return;
+  const p = $("#navDiscord"); p.classList.add("vivo"); p.querySelector(".onl").textContent = `${d.on} online`;
+  p.title = `${d.on} online de ${d.tot} membros no Discord`;
+  document.querySelectorAll("[data-dc-on]").forEach(e => { e.dataset.count = d.on; e.textContent = "0"; contar(e); });
+  document.querySelectorAll("[data-dc-tot]").forEach(e => e.textContent = d.tot);
+  document.querySelectorAll(".dc-box").forEach(e => e.classList.add("on"));
+}
+
+/* ---------- animações ---------- */
+function contar(el) {
+  const alvo = +el.dataset.count || 0;
+  if (reduz || !alvo) { el.textContent = alvo; return; }
+  const t0 = performance.now(), dur = 1100;
+  const passo = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(alvo * e); if (k < 1) requestAnimationFrame(passo); };
+  requestAnimationFrame(passo);
+}
+
 function animar() {
-  if (!("IntersectionObserver" in window)) { document.querySelectorAll(".reveal").forEach(e => e.classList.add("in")); return; }
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .1 });
+  // atraso em cascata para itens lado a lado
+  const grupos = new Map();
+  document.querySelectorAll(".reveal").forEach(el => { const p = el.parentElement; const i = grupos.get(p) || 0; grupos.set(p, i + 1); el.style.setProperty("--d", (i % 8) * 70 + "ms"); });
+  const nums = [...document.querySelectorAll("[data-count]:not([data-dc-on])")];
+  if (!("IntersectionObserver" in window)) { document.querySelectorAll(".reveal").forEach(e => e.classList.add("in")); nums.forEach(contar); return; }
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    if (e.target.dataset.count !== undefined) contar(e.target); else e.target.classList.add("in");
+    io.unobserve(e.target);
+  }), { threshold: .12 });
   document.querySelectorAll(".reveal:not(.in)").forEach(el => io.observe(el));
+  nums.forEach(el => io.observe(el));
+}
+
+function efeitos() {
+  // transição suave ao trocar de página
+  document.addEventListener("click", e => {
+    const a = e.target.closest("a[href]"); if (!a || reduz) return;
+    const h = a.getAttribute("href");
+    if (!h || h.startsWith("#") || a.target === "_blank" || a.hasAttribute("download") || /^(https?:|mailto:)/.test(h) || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+    e.preventDefault(); document.body.classList.add("saindo"); setTimeout(() => location.href = h, 230);
+  });
+  addEventListener("pageshow", () => document.body.classList.remove("saindo"));
+
+  // onda ao clicar nos botões
+  document.addEventListener("pointerdown", e => {
+    const b = e.target.closest(".btn, .mode, .fbtn, .dpill"); if (!b || reduz) return;
+    const r = b.getBoundingClientRect(), s = Math.max(r.width, r.height) * 2.2, o = document.createElement("span");
+    o.className = "rip"; o.style.cssText = `width:${s}px;height:${s}px;left:${e.clientX - r.left - s / 2}px;top:${e.clientY - r.top - s / 2}px`;
+    b.appendChild(o); setTimeout(() => o.remove(), 650);
+  });
+
+  if (reduz) return;
+
+  // cartões inclinam e brilham seguindo o mouse
+  inclinar();
+  if (!tocavel) {
+    // luz que segue o mouse no topo
+    document.querySelectorAll(".hero, .phero").forEach(h => h.addEventListener("pointermove", e => {
+      const r = h.getBoundingClientRect(); h.style.setProperty("--hx", (e.clientX - r.left) + "px"); h.style.setProperty("--hy", (e.clientY - r.top) + "px");
+    }));
+  }
+
+  // banner do topo das páginas com efeito de profundidade
+  const ph = $(".phero");
+  if (ph) addEventListener("scroll", () => { if (scrollY < 700) ph.style.setProperty("--py", scrollY * .35 + "px"); }, { passive: true });
+
+  // brasas subindo no topo
+  document.querySelectorAll(".hero, .phero").forEach(brasas);
+}
+
+function inclinar() {
+  if (reduz || tocavel) return;
+  document.querySelectorAll(".feat, .acard, .rule, .mod, .fleet, .step, .best, .cta, .rank, .pcard, .track, .tl-card").forEach(el => {
+      if (el.dataset.tilt) return; el.dataset.tilt = 1; el.classList.add("tilt");
+      el.insertAdjacentHTML("beforeend", '<i class="shine" aria-hidden="true"></i>');
+      const forte = el.matches(".rank, .cta, .best, .track") ? 2.5 : 7;
+      el.addEventListener("pointermove", e => {
+        const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        el.style.setProperty("--rx", ((.5 - y) * forte).toFixed(2) + "deg"); el.style.setProperty("--ry", ((x - .5) * forte).toFixed(2) + "deg");
+        el.style.setProperty("--mx", (x * 100).toFixed(1) + "%"); el.style.setProperty("--my", (y * 100).toFixed(1) + "%");
+      });
+      el.addEventListener("pointerleave", () => { el.style.setProperty("--rx", "0deg"); el.style.setProperty("--ry", "0deg"); });
+    });
+}
+
+function brasas(alvo) {
+  const c = document.createElement("canvas"); c.className = "brasas"; c.setAttribute("aria-hidden", "true"); alvo.prepend(c);
+  const x = c.getContext("2d"); let W, H, vis = true, ps = [];
+  const dpr = Math.min(devicePixelRatio || 1, 1.5);
+  const tam = () => { W = alvo.clientWidth; H = alvo.clientHeight; c.width = W * dpr; c.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  const nova = (y) => ({ x: Math.random() * W, y: y ?? H + 10, r: .8 + Math.random() * 2.2, v: .25 + Math.random() * .8, o: Math.random() * 6.28, a: .35 + Math.random() * .6, h: 10 + Math.random() * 35 });
+  tam(); addEventListener("resize", tam);
+  const n = Math.round(Math.min(55, W / 26)); for (let i = 0; i < n; i++) ps.push(nova(Math.random() * H));
+  if ("IntersectionObserver" in window) new IntersectionObserver(es => vis = es[0].isIntersecting).observe(alvo);
+  const loop = t => {
+    requestAnimationFrame(loop); if (!vis || document.hidden) return;
+    x.clearRect(0, 0, W, H); x.globalCompositeOperation = "lighter";
+    for (const p of ps) {
+      p.y -= p.v; p.x += Math.sin(t / 900 + p.o) * .35;
+      if (p.y < -10) Object.assign(p, nova());
+      const f = Math.min(1, p.y / H + .15) * p.a;
+      x.fillStyle = `hsla(${p.h},100%,58%,${f})`; x.shadowColor = `hsla(${p.h},100%,50%,1)`; x.shadowBlur = 8;
+      x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.29); x.fill();
+    }
+  };
+  requestAnimationFrame(loop);
+}
+
+/* ---------- contagem regressiva do próximo evento ---------- */
+function contagem(box) {
+  const nome = D.cfg.evento_nome, quando = parseData(D.cfg.evento_data), info = D.cfg.evento_info;
+  const vazio = () => box.innerHTML = `<div class="cd-txt"><span class="tagline">${svg("clock", "width:14px;height:14px")}Próximo evento</span><h3>Nenhum evento marcado agora</h3><p>Fique de olho no canal de avisos do Discord. Quando tiver evento, a contagem aparece aqui.</p></div><a class="btn btn-red" data-discord target="_blank" rel="noopener" href="${esc(D.discord)}">${svg("chat")}Ver avisos</a>`;
+  if (!quando) return vazio();
+  const fim = quando.getTime() + 3 * 3600e3;
+  box.innerHTML = `<div class="cd-txt"><span class="tagline">${svg("clock", "width:14px;height:14px")}Próximo evento</span><h3>${esc(nome || "Evento da IML")}</h3><p>${esc(fmtData(quando))}${info ? " • " + esc(info) : ""}</p></div>
+    <div class="cd" id="cd">${["Dias", "Horas", "Min", "Seg"].map(l => `<div class="cdu"><b>00</b><small>${l}</small></div>`).join("")}</div>`;
+  const bs = [...box.querySelectorAll(".cdu b")];
+  const tick = () => {
+    const agora = Date.now(), dt = quando - agora;
+    if (dt <= 0) {
+      if (agora < fim) { box.querySelector("#cd").outerHTML = `<div class="cd-live"><span class="dot"></span>Acontecendo agora!</div>`; return; }
+      return vazio();
+    }
+    const v = [Math.floor(dt / 864e5), Math.floor(dt / 36e5) % 24, Math.floor(dt / 6e4) % 60, Math.floor(dt / 1e3) % 60].map(n => String(n).padStart(2, "0"));
+    v.forEach((t, i) => { if (bs[i].textContent !== t) { bs[i].textContent = t; bs[i].classList.remove("flip"); void bs[i].offsetWidth; bs[i].classList.add("flip"); } });
+    setTimeout(tick, 1000 - (agora % 1000));
+  };
+  tick();
 }
 
 /* ===================== PÁGINAS ===================== */
@@ -156,7 +359,9 @@ R.inicio = () => {
   $("#heroSkin").src = bodyImg(destaque ? destaque.nick : "Steve");
   $("#heroBadge").innerHTML = destaque ? `<img src="${head(destaque.nick, 64)}" style="width:36px;border-radius:8px;image-rendering:pixelated" alt=""><div><b>${esc(destaque.nick)}</b><small>${esc(destaque.cargo || "IML")}</small></div>` : "";
   $("#stats").innerHTML = [[D.membros.length, "Membros", "users"], [D.conquistas.length, "Conquistas", "trophy"], [vit, "Vitórias", "crown"]]
-    .map(([n, l, ic]) => `<div class="perk"><span class="pi">${svg(ic)}</span><span><b style="font-family:'Lilita One';font-weight:400;font-size:22px">${n}</b><br>${l}</span></div>`).join("");
+    .map(([n, l, ic]) => `<div class="perk"><span class="pi">${svg(ic)}</span><span><b style="font-family:'Lilita One';font-weight:400;font-size:22px" data-count="${n}">0</b><br>${l}</span></div>`).join("")
+    + `<div class="perk dc-box"><span class="pi pi-on">${svg("chat")}</span><span><b style="font-family:'Lilita One';font-weight:400;font-size:22px" data-dc-on data-count="0">0</b><br>No Discord agora</span></div>`;
+  if ($("#evento")) contagem($("#evento"));
   const ult = D.conquistas.slice(0, 3);
   $("#ultimas").innerHTML = ult.map(acard).join("") || '<p class="empty">Nenhuma conquista ainda.</p>';
   ligarCards($("#ultimas"), ult);
@@ -184,7 +389,8 @@ R.conquistas = () => {
     document.querySelectorAll(".fbtn").forEach(b => b.onclick = () => { filtro = b.dataset.t; draw(); });
     const lista = D.conquistas.filter(c => filtro === "Todas" || tipoEvento(c.evento) === filtro);
     $("#all").innerHTML = lista.map(acard).join("") || '<p class="empty">Nenhuma conquista aqui ainda.</p>';
-    ligarCards($("#all"), lista); document.querySelectorAll("#all .reveal").forEach(e => e.classList.add("in"));
+    ligarCards($("#all"), lista); document.querySelectorAll("#all .reveal").forEach((e, i) => { e.style.setProperty("--d", Math.min(i, 8) * 60 + "ms"); e.classList.add("in"); });
+    if (window.inclinar) inclinar();
   };
   draw();
 };
@@ -235,10 +441,10 @@ R.tiers = () => {
     let r = rank(modo); if (modo !== "geral") r = r.filter(x => x.s);
     if (busca) r = r.filter(x => (x.m.nick + " " + (x.m.discord || "")).toLowerCase().includes(busca));
     if (!r.length) { $("#rows").innerHTML = `<p class="empty" style="text-align:center;padding:30px">${busca ? "Nenhum jogador encontrado." : `Nenhum membro tem tier em ${esc(nomeModo(modo))} ainda.`}</p>`; return; }
-    $("#rows").innerHTML = r.map(x => {
+    $("#rows").innerHTML = r.map((x, i) => {
       const tt = modo === "geral" ? (MODOS.filter(k => pts(x.m[k.key])).sort((a, b) => pts(x.m[b.key]) - pts(x.m[a.key])).map(k => tier(x.m[k.key], k.nome)).join("") || tier("", "")) : tier(x.m[modo], "", true);
       const cls = x.s && x.pos <= 3 ? ` top${x.pos}` : "";
-      return `<div class="trow${cls}" tabindex="0" data-n="${esc(x.m.nick)}"><div class="rk">${x.pos === 1 && x.s ? svg("crown", "width:16px;height:16px") : ""}#${x.pos}</div>
+      return `<div class="trow${cls}" tabindex="0" data-n="${esc(x.m.nick)}" style="--i:${Math.min(i, 14)}"><div class="rk">${x.pos === 1 && x.s ? svg("crown", "width:16px;height:16px") : ""}#${x.pos}</div>
         <div class="who"><img src="${head(x.m.nick, 92)}" alt="" loading="lazy"><div><div class="nm">${esc(x.m.nick)} ${plat(x.m.plataforma)}</div><small>@${esc(clean(x.m.discord))}</small></div></div>
         <div class="tiers">${tt}</div><div class="sc"><b>${x.s}</b><small>PTS</small></div></div>`;
     }).join("");
@@ -250,11 +456,168 @@ R.tiers = () => {
     abrirModal(`<div class="prof"><div class="bodyc"><img src="${bodyImg(m.nick)}" alt="Skin de ${esc(m.nick)}" onerror="this.src='${head(m.nick, 160)}'"></div>
       <div class="bd"><h2>${esc(m.nick)}</h2><div class="meta">@${esc(clean(m.discord))} ${plat(m.plataforma)} <span>${esc(m.cargo || "")}</span></div>
       <div class="tot"><div><b>${total(m)}</b><small>Pontos</small></div><div><b>${total(m) ? "#" + g.pos : "—"}</b><small>Posição geral</small></div><div><b>${MODOS.filter(x => pts(m[x.key])).length}</b><small>Modos</small></div></div>
-      <div class="mgrid">${MODOS.map(x => `<div class="mcell${pts(m[x.key]) ? " has" : ""}"><span>${x.nome}</span>${tier(m[x.key], "")}</div>`).join("")}</div></div></div>`);
+      <div class="mgrid">${MODOS.map(x => `<div class="mcell${pts(m[x.key]) ? " has" : ""}"><span>${x.nome}</span>${tier(m[x.key], "")}</div>`).join("")}</div>
+      <a class="btn btn-red btn-sm" style="margin-top:16px" href="perfil.html?nick=${encodeURIComponent(m.nick)}">${svg("users")}Abrir perfil completo</a></div></div>`);
   };
   $("#q").oninput = e => { busca = e.target.value.toLowerCase().trim(); linhas(); };
   $("#legend").innerHTML = "<b style='color:#fff'>Pontos:</b> " + Object.entries(PONTOS).map(([t, p]) => `${tier(t, "")} ${p}`).join(" ");
   topo(); abas(); linhas();
+};
+
+/* ---------- ranking geral (empates na mesma posição) ---------- */
+function rankGeral() {
+  let last = null, pos = 0;
+  return [...D.membros].map(m => ({ m, s: total(m) })).sort((a, b) => b.s - a.s || a.m.nick.localeCompare(b.m.nick))
+    .map((x, i) => { if (x.s !== last) { pos = i + 1; last = x.s; } return { ...x, pos }; });
+}
+const corCargo = m => (D.cargos.find(c => c.nome.trim().toLowerCase() === String(m.cargo || "").trim().toLowerCase()) || {}).cor || "#E10600";
+const ordemCargo = m => { const i = D.cargos.findIndex(c => c.nome.trim().toLowerCase() === String(m.cargo || "").trim().toLowerCase()); return i < 0 ? 99 : i; };
+
+/* ---------- membros e perfil ---------- */
+R.perfil = () => {
+  const nick = new URLSearchParams(location.search).get("nick");
+  const m = nick && D.porNick[nick.toLowerCase()];
+  if (!m) return listaMembros();
+  document.title = `IML | ${m.nick}`;
+  $("#ptag").textContent = m.cargo || "Membro";
+  $("#ptitle").innerHTML = esc(m.nick);
+  $("#psub").textContent = m.frota ? `${m.funcao || "Membro"} da ${m.frota}` : "Membro do Império";
+  const g = rankGeral().find(x => x.m === m);
+  const cqs = D.conquistas.filter(c => c.pessoas.some(p => p.nick.toLowerCase() === m.nick.toLowerCase()));
+  const lista = [...D.membros].sort((a, b) => ordemCargo(a) - ordemCargo(b));
+  const i = lista.indexOf(m), ant = lista[(i - 1 + lista.length) % lista.length], prox = lista[(i + 1) % lista.length];
+  const cor = corCargo(m);
+  $("#perfil").innerHTML = `
+    <div class="prof-top">
+      <div class="skin3d reveal" style="--c:${esc(cor)}"><img class="skinfb" src="${bodyImg(m.nick)}" alt="Skin de ${esc(m.nick)}" onerror="this.src='${head(m.nick, 200)}'"><canvas id="sv"></canvas><span class="hint">Arraste para girar</span></div>
+      <div class="prof-info reveal">
+        <div class="pchips"><span class="cargo" style="--c:${esc(cor)}">${svg("crown", "width:14px;height:14px")}${esc(m.cargo || "Membro")}</span>${plat(m.plataforma)}${m.recruta ? '<span class="rec">Recruta</span>' : ""}</div>
+        <h2>${esc(m.nick)}</h2>
+        ${m.discord ? `<p class="disc">${svg("chat", "width:16px;height:16px")}@${esc(clean(m.discord))}</p>` : ""}
+        <div class="tot">
+          <div><b data-count="${total(m)}">0</b><small>Pontos de tier</small></div>
+          <div><b>${total(m) ? "#" + g.pos : "—"}</b><small>Posição geral</small></div>
+          <div><b data-count="${cqs.length}">0</b><small>Conquistas</small></div>
+        </div>
+        ${m.frota ? `<div class="pfrota"><span class="fi">${svg("flag")}</span><div><b>${esc(m.frota)}</b><small>${esc(m.funcao || "Membro")}</small></div></div>` : ""}
+        <h4 class="ph4">Tiers de PvP</h4>
+        <div class="mgrid">${MODOS.map(x => `<div class="mcell${pts(m[x.key]) ? " has" : ""}"><span>${x.nome}</span>${tier(m[x.key], "")}</div>`).join("")}</div>
+      </div>
+    </div>
+    <h3 class="ptitle">${svg("trophy")}Conquistas de ${esc(m.nick)}</h3>
+    <div class="cards" id="pcq">${cqs.length ? cqs.map(acard).join("") : '<p class="empty">Ainda não participou de nenhuma conquista registrada.</p>'}</div>
+    <div class="pnav">
+      <a class="btn btn-line btn-sm" href="perfil.html?nick=${encodeURIComponent(ant.nick)}">${svg("left")}${esc(ant.nick)}</a>
+      <a class="btn btn-ghost btn-sm" href="perfil.html">${svg("users")}Todos os membros</a>
+      <a class="btn btn-line btn-sm" href="perfil.html?nick=${encodeURIComponent(prox.nick)}">${esc(prox.nick)}${svg("right")}</a>
+    </div>`;
+  ligarCards($("#pcq"), cqs);
+  skin3d(m.nick);
+};
+
+function skin3d(nick) {
+  const box = $(".skin3d"), cv = $("#sv"); if (!box || !cv) return;
+  const iniciar = () => {
+    try {
+      const v = new skinview3d.SkinViewer({ canvas: cv, width: box.clientWidth, height: box.clientHeight });
+      v.loadSkin(`https://mc-heads.net/skin/${encodeURIComponent(clean(nick))}`).then(() => box.classList.add("on3d")).catch(() => {});
+      v.autoRotate = !reduz; v.autoRotateSpeed = .7; v.zoom = .82; v.fov = 55;
+      if (v.controls) v.controls.enableZoom = false;
+      if (!reduz) { v.animation = new skinview3d.WalkingAnimation(); v.animation.speed = .55; }
+      addEventListener("resize", () => v.setSize(box.clientWidth, box.clientHeight));
+    } catch (e) {}
+  };
+  if (window.skinview3d) return iniciar();
+  const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/skinview3d@3.1.0/bundles/skinview3d.bundle.js"; sc.onload = iniciar; document.head.appendChild(sc);
+}
+
+function listaMembros() {
+  let filtro = "Todos", busca = "";
+  const cargos = ["Todos", ...D.cargos.map(c => c.nome).filter(n => D.membros.some(m => String(m.cargo || "").trim().toLowerCase() === n.trim().toLowerCase()))];
+  $("#perfil").innerHTML = `<div class="mtools"><div class="filters" id="mf"></div><label class="search">${svg("search")}<input id="mq" placeholder="Buscar membro..." autocomplete="off"></label></div><div class="mgrid2" id="ml"></div>`;
+  const draw = () => {
+    $("#mf").innerHTML = cargos.map(c => `<button class="fbtn${c === filtro ? " on" : ""}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+    document.querySelectorAll("#mf .fbtn").forEach(b => b.onclick = () => { filtro = b.dataset.c; draw(); });
+    const l = D.membros.filter(m => (filtro === "Todos" || String(m.cargo || "").trim().toLowerCase() === filtro.trim().toLowerCase()) && (!busca || (m.nick + " " + (m.discord || "")).toLowerCase().includes(busca)))
+      .sort((a, b) => ordemCargo(a) - ordemCargo(b) || a.nick.localeCompare(b.nick));
+    $("#ml").innerHTML = l.map((m, i) => `<a class="pcard" href="perfil.html?nick=${encodeURIComponent(m.nick)}" style="--c:${esc(corCargo(m))};--i:${Math.min(i, 14)}">
+      <div class="pbody"><img src="${bodyImg(m.nick)}" alt="" loading="lazy" onerror="this.src='${head(m.nick, 120)}'"></div>
+      <div class="pinfo"><b>${esc(m.nick)}</b><span class="cargo" style="--c:${esc(corCargo(m))}">${esc(m.cargo || "Membro")}</span><small>${plat(m.plataforma)}</small></div></a>`).join("") || '<p class="empty">Nenhum membro encontrado.</p>';
+    if (window.inclinar) inclinar();
+  };
+  $("#mq").oninput = e => { busca = e.target.value.toLowerCase().trim(); draw(); };
+  draw();
+}
+
+/* ---------- músicas ---------- */
+R.musicas = () => {
+  const ms = D.musicas;
+  if (!ms.length) { $("#tracks").innerHTML = '<p class="empty">Nenhuma música ainda.</p>'; return; }
+  const au = new Audio(); au.preload = "metadata";
+  let atual = -1, ctx = null, an = null, dados = null;
+  const fmt = t => isFinite(t) ? `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}` : "0:00";
+  $("#tracks").innerHTML = ms.map((m, i) => `<div class="track reveal" data-i="${i}">
+      <div class="cover"><img src="${esc(m.capa || "emblema.jpg")}" alt=""><span class="disc"></span></div>
+      <div class="tinfo"><b>${esc(m.titulo)}</b><small>${esc(m.descricao || "")}</small>
+        <div class="tbar"><div class="tfill"></div></div><div class="ttime"><span class="tc">0:00</span><span class="td">--:--</span></div></div>
+      <button class="tplay" aria-label="Tocar ${esc(m.titulo)}">${svg("play")}</button>
+      <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>`).join("");
+  const cards = [...document.querySelectorAll(".track")];
+  const viz = $("#viz"), vx = viz.getContext("2d");
+  const desenhar = () => {
+    requestAnimationFrame(desenhar);
+    const W = viz.width = viz.clientWidth * 1.5, H = viz.height = viz.clientHeight * 1.5;
+    vx.clearRect(0, 0, W, H);
+    const n = 48, bw = W / n;
+    if (an && !au.paused) an.getByteFrequencyData(dados);
+    const gr = vx.createLinearGradient(0, H, 0, 0); gr.addColorStop(0, "#8A0000"); gr.addColorStop(.5, "#FF2A1F"); gr.addColorStop(1, "#FFC21A");
+    vx.fillStyle = gr;
+    for (let i = 0; i < n; i++) {
+      const v = an && !au.paused ? dados[Math.floor(i * dados.length / n * .7)] / 255 : (.22 + .14 * Math.sin(performance.now() / 500 + i / 2.5));
+      const h = Math.max(4, v * H * .92);
+      vx.beginPath(); vx.roundRect ? vx.roundRect(i * bw + bw * .18, H - h, bw * .64, h, 4) : vx.rect(i * bw + bw * .18, H - h, bw * .64, h); vx.fill();
+    }
+  };
+  desenhar();
+  const marcar = () => cards.forEach((c, i) => { const on = i === atual && !au.paused; c.classList.toggle("tocando", on); c.querySelector(".tplay").innerHTML = svg(on ? "pause" : "play"); });
+  const tocar = i => {
+    if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); an = ctx.createAnalyser(); an.fftSize = 256; dados = new Uint8Array(an.frequencyBinCount); ctx.createMediaElementSource(au).connect(an); an.connect(ctx.destination); } catch (e) { ctx = null; an = null; } }
+    if (ctx && ctx.state === "suspended") ctx.resume();
+    if (i === atual) { au.paused ? au.play() : au.pause(); return; }
+    atual = i; au.src = ms[i].arquivo; au.play().catch(() => {});
+    $("#nowT").textContent = ms[i].titulo; $("#nowS").textContent = ms[i].descricao || "IML";
+  };
+  cards.forEach((c, i) => {
+    c.querySelector(".tplay").onclick = () => tocar(i);
+    c.querySelector(".tbar").onclick = e => { if (i !== atual || !au.duration) return; const r = e.currentTarget.getBoundingClientRect(); au.currentTime = (e.clientX - r.left) / r.width * au.duration; };
+  });
+  $("#nowPlay").onclick = () => tocar(atual < 0 ? 0 : atual);
+  $("#vol").oninput = e => au.volume = +e.target.value;
+  ["play", "pause", "ended"].forEach(ev => au.addEventListener(ev, () => { marcar(); $("#nowPlay").innerHTML = svg(au.paused ? "play" : "pause"); $(".now").classList.toggle("tocando", !au.paused); }));
+  au.addEventListener("ended", () => { if (atual < ms.length - 1) tocar(atual + 1); });
+  au.addEventListener("timeupdate", () => {
+    const c = cards[atual]; if (!c) return;
+    c.querySelector(".tfill").style.width = (au.currentTime / au.duration * 100 || 0) + "%";
+    c.querySelector(".tc").textContent = fmt(au.currentTime); c.querySelector(".td").textContent = fmt(au.duration);
+  });
+  ms.forEach((m, i) => { const a = new Audio(); a.preload = "metadata"; a.src = m.arquivo; a.onloadedmetadata = () => cards[i].querySelector(".td").textContent = fmt(a.duration); });
+};
+
+/* ---------- linha do tempo ---------- */
+R.historia = () => {
+  const l = [...D.conquistas].filter(c => c.quando).sort((a, b) => a.quando - b.quando);
+  let mes = "";
+  $("#tl").innerHTML = '<div class="tl-line"><i id="tlfill"></i></div>' + l.map((c, i) => {
+    const m = c.quando.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+    const cab = m !== mes ? `<div class="tl-mes reveal"><span>${esc(m)}</span></div>` : ""; mes = m;
+    return `${cab}<div class="tl-item ${i % 2 ? "dir" : "esq"} reveal"><span class="tl-dot">${svg(tipoEvento(c.evento) === "Killer" ? "sword" : tipoEvento(c.evento) === "End" ? "flame" : tipoEvento(c.evento) === "Guerra" ? "shield" : "trophy")}</span>
+      <article class="tl-card" tabindex="0" data-i="${i}">${c.print ? `<div class="tl-pic" style="background-image:url('${esc(c.print)}')"></div>` : ""}
+        <div class="tl-bd"><div class="meta">${chipD(c)}<span>${esc(c.evento)} • ${c.quando.toLocaleDateString("pt-BR")}</span></div><h3>${esc(c.titulo)}</h3>${c.premio ? `<p class="prem">${esc(c.premio)}</p>` : ""}<p>${esc(c.descricao)}</p></div></article></div>`;
+  }).join("") + `<div class="tl-fim reveal"><img src="emblema.jpg" alt=""><b>E a história continua...</b><small>A próxima conquista pode ter o seu nome.</small><a class="btn btn-red" href="recrutamento.html">${svg("play")}Entrar para a IML</a></div>`;
+  document.querySelectorAll(".tl-card").forEach(el => { const ab = () => abrirConquista(l[+el.dataset.i]); el.onclick = ab; el.onkeydown = e => { if (e.key === "Enter") ab(); }; });
+  const tl = $("#tl"), f = $("#tlfill");
+  const enche = () => { const r = tl.getBoundingClientRect(); const k = Math.min(1, Math.max(0, (innerHeight * .6 - r.top) / r.height)); f.style.transform = `scaleY(${k})`; };
+  addEventListener("scroll", enche, { passive: true }); enche();
 };
 
 /* ---------- início ---------- */
@@ -262,8 +625,8 @@ R.tiers = () => {
   const pagina = document.body.dataset.page;
   montarMolde(pagina);
   D = preparar(DADOS);
-  ["#navDiscord", "#footDiscord"].forEach(s => { const a = $(s); if (a) a.href = D.discord; });
+  ["#navDiscord", "#footDiscord", "#drawerDiscord"].forEach(s => { const a = $(s); if (a) a.href = D.discord; });
   document.querySelectorAll("[data-discord]").forEach(a => a.href = D.discord);
   try { (R[pagina] || (() => {}))(); } catch (e) { console.error(e); }
-  animar();
+  animar(); efeitos(); discordOnline();
 })();

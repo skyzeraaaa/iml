@@ -19,6 +19,10 @@
    - print: nome da imagem no GitHub, como "killer-1.jpg".
    - dificuldade: Fácil, Média, Difícil, Intensa, Insana, Nenhuma ou Tutorial.
    - resultado: Vitória, Derrota ou Empate.
+   Próximo evento (em Config):
+   - evento_nome: "Reset do End"
+   - evento_data: "2026-12-19 15:00"
+   - evento_info: "Call obrigatória. Leve um inventário reserva."
    ===================================================================== */
 const DADOS = {
   Config: [
@@ -26,6 +30,11 @@ const DADOS = {
     { chave: "horario_semana", valor: "18:00 às 22:00" },
     { chave: "horario_fds", valor: "16:00 às 00:00" },
     { chave: "destaque_nick", valor: "Skyzeraaaa" },
+    // Próximo evento (aparece com contagem regressiva no início).
+    // Deixe a data vazia "" quando não tiver evento marcado.
+    { chave: "evento_nome", valor: "" },
+    { chave: "evento_data", valor: "" },
+    { chave: "evento_info", valor: "" },
   ],
 
   Cargos: [
@@ -90,5 +99,10 @@ const DADOS = {
     { nome: "Player Health & Armor Indicator", versao: "2.5.0", descricao: "Mostra em cima dos outros jogadores os corações (até 20, mais 10 de absorção).", requisitos: "SkyLib", arquivo: "" },
     { nome: "Hand Config", versao: "3.1.0", descricao: "Liga e desliga a animação de balançar a mão e o balanço da mão ao mexer a câmera. Teclas K e L.", requisitos: "SkyLib", arquivo: "" },
     { nome: "Clean Menus", versao: "2.1.0", descricao: "Tira o borrão e o escurecido do fundo dos menus: inventário, baús e menu de pausa.", requisitos: "SkyLib", arquivo: "" },
+  ],
+
+  // Músicas: arquivo é o nome do .mp3 no GitHub (dentro da pasta musicas).
+  Musicas: [
+    { titulo: "Império Vermelho", descricao: "O hino da IML.", arquivo: "musicas/imperio-vermelho.mp3", capa: "banner2.jpg" },
   ],
 };
