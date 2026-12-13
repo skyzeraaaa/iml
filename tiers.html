@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IML | Tiers de PvP</title>
+<meta name="description" content="Ranking de tiers de PvP dos membros do clã IML.">
+<link rel="icon" href="favicon.png">
+<meta property="og:image" content="banner2.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0B0707; --card: #1A0F10; --card2: #241415; --line: #3A1C1E;
+    --red: #E10600; --red2: #A30400; --red3: #5A0200; --gold: #FFC21A; --gold2: #C98F00;
+    --text: #FFFFFF; --muted: #C9B5B5;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: Inter, "Segoe UI", sans-serif; line-height: 1.55; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; }
+  .wrap { width: min(1200px, 100% - 32px); margin-inline: auto; }
+  svg.ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+  /* NAV (igual ao site) */
+  nav { position: sticky; top: 0; z-index: 50; background: rgba(15,8,8,.92); backdrop-filter: blur(10px); border-bottom: 2px solid var(--line); }
+  nav .wrap { display: flex; align-items: center; height: 68px; gap: 18px; }
+  .brand { display: flex; align-items: center; gap: 8px; font-family: "Lilita One"; font-size: 26px; letter-spacing: 1px; }
+  .bicon { height: 40px; width: auto; mix-blend-mode: lighten; }
+  .brand span { color: var(--red); }
+  .links { display: flex; gap: 26px; margin-left: auto; margin-right: auto; }
+  .links a { display: flex; align-items: center; gap: 7px; font-family: "Lilita One"; font-size: 17px; text-transform: uppercase; color: var(--muted); transition: color .15s; }
+  .links a svg { width: 18px; height: 18px; }
+  .links a:hover, .links a.on { color: var(--gold); }
+  .burger { display: none; margin-left: auto; background: var(--card2); border: 2px solid var(--line); padding: 8px 12px; border-radius: 8px; font-family: "Lilita One"; font-size: 15px; cursor: pointer; }
+
+  /* TOPO */
+  .top { position: relative; overflow: hidden; padding: 56px 0 40px; border-bottom: 2px solid var(--line); }
+  .top::before { content: ""; position: absolute; inset: -40px; background: url("banner2.jpg") center/cover; filter: blur(20px) brightness(.35) saturate(1.2); transform: scale(1.1); }
+  .top::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(11,7,7,.1), var(--bg)); }
+  .top .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: 1.15fr 1fr; gap: 28px; align-items: stretch; }
+
+  .best { position: relative; border-radius: 16px; border: 3px solid var(--line); overflow: hidden; background: radial-gradient(ellipse at 20% 60%, rgba(160,0,0,.45), transparent 60%), #0E0707; min-height: 380px; padding: 30px; display: flex; flex-direction: column; justify-content: flex-end; box-shadow: 0 8px 0 rgba(0,0,0,.45); }
+  .best .body { position: absolute; right: 18px; bottom: 0; height: 92%; image-rendering: pixelated; filter: drop-shadow(0 10px 30px rgba(225,6,0,.35)); pointer-events: none; }
+  .best > *:not(.body) { position: relative; z-index: 1; }
+  .tagline { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; font-family: "Lilita One"; font-size: 13px; text-transform: uppercase; background: var(--gold); color: #3A1A00; padding: 3px 10px; border-radius: 5px; box-shadow: 0 3px 0 var(--gold2); }
+  .best h1 { font-family: "Lilita One"; font-weight: 400; font-size: clamp(40px, 6vw, 76px); line-height: .95; text-transform: uppercase; margin: 14px 0 6px; max-width: 62%; white-space: nowrap; text-shadow: 0 4px 0 rgba(0,0,0,.6); }
+  .best .disc { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
+  .best .score { display: flex; align-items: flex-end; gap: 18px; flex-wrap: wrap; }
+  .best .pts b { display: block; font-family: "Lilita One"; font-weight: 400; font-size: 48px; color: var(--gold); line-height: 1; }
+  .best .pts small { color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+  .best .chips { display: flex; gap: 8px; flex-wrap: wrap; max-width: 62%; }
+
+  .side { display: flex; flex-direction: column; gap: 12px; }
+  .side h2 { display: flex; align-items: center; gap: 10px; font-family: "Lilita One"; font-weight: 400; font-size: 22px; text-transform: uppercase; }
+  .side h2::before { content: ""; width: 34px; height: 4px; background: var(--red); border-radius: 2px; }
+  .rival { display: flex; align-items: center; gap: 14px; background: linear-gradient(#22110F, var(--card)); border: 2px solid var(--line); border-left: 5px solid var(--c); border-radius: 12px; padding: 12px 16px; box-shadow: 0 5px 0 rgba(0,0,0,.4); }
+  .rival .pos { font-family: "Lilita One"; font-size: 26px; color: var(--c); width: 38px; }
+  .rival img { width: 44px; height: 44px; border-radius: 6px; image-rendering: pixelated; background: var(--red3); }
+  .rival .n { font-family: "Lilita One"; font-size: 20px; line-height: 1.05; }
+  .rival .p { color: var(--muted); font-size: 13px; font-weight: 700; }
+  .side .how { margin-top: auto; background: rgba(0,0,0,.35); border: 2px solid var(--line); border-radius: 12px; padding: 14px 16px; font-size: 13px; color: var(--muted); }
+  .side .how b { color: var(--text); }
+
+  /* LEADERBOARD */
+  section { padding: 56px 0 80px; }
+  .lbhead { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; margin-bottom: 22px; }
+  .lbhead h2 { font-family: "Lilita One"; font-weight: 400; font-size: clamp(40px, 6vw, 68px); text-transform: uppercase; line-height: 1; text-shadow: 0 4px 0 rgba(0,0,0,.5); }
+  .lbhead h2 span { color: var(--red); }
+  .lbhead p { color: var(--muted); border-left: 4px solid var(--red); padding-left: 12px; margin-top: 10px; max-width: 460px; }
+  .search { display: flex; align-items: center; gap: 10px; background: #000; border: 2px solid var(--line); border-radius: 10px; padding: 12px 14px; min-width: 280px; }
+  .search input { background: none; border: 0; outline: 0; color: var(--text); font: 600 15px Inter; width: 100%; }
+  .search:focus-within { border-color: var(--red); }
+
+  .modes { display: flex; gap: 8px; flex-wrap: wrap; background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 10px; margin-bottom: 18px; }
+  .mode { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 9px; border: 2px solid transparent; background: transparent; cursor: pointer; font-family: "Lilita One"; font-size: 15px; text-transform: uppercase; color: var(--muted); transition: background .15s, color .15s; }
+  .mode:hover { color: var(--text); background: rgba(255,255,255,.04); }
+  .mode.on { background: linear-gradient(#FF2A1F, var(--red)); color: #fff; border-color: rgba(0,0,0,.3); box-shadow: 0 4px 0 var(--red2); }
+
+  .table { display: grid; gap: 10px; }
+  .thead, .row { display: grid; grid-template-columns: 70px minmax(200px, 1.3fr) 2fr 90px; align-items: center; gap: 14px; padding: 0 18px; }
+  .thead { color: #8A7070; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; }
+  .thead span:last-child, .row .score2 { text-align: right; }
+  .row { background: linear-gradient(90deg, var(--card2), var(--card)); border: 2px solid var(--line); border-radius: 12px; min-height: 72px; box-shadow: 0 4px 0 rgba(0,0,0,.4); transition: transform .12s, border-color .15s; }
+  .row:hover { transform: translateY(-2px); border-color: #5A2426; }
+  .row.top1 { border-color: #6B5410; background: linear-gradient(90deg, #3A2C08, var(--card) 70%); }
+  .row.top2 { border-color: #555; background: linear-gradient(90deg, #2E2E30, var(--card) 70%); }
+  .row.top3 { border-color: #6B3A14; background: linear-gradient(90deg, #3A200C, var(--card) 70%); }
+  .rk { font-family: "Lilita One"; font-size: 26px; color: var(--muted); display: flex; flex-direction: column; align-items: center; line-height: 1; }
+  .rk svg { width: 18px; height: 18px; margin-bottom: 2px; }
+  .top1 .rk { color: #FFD34D; } .top2 .rk { color: #D8D8D8; } .top3 .rk { color: #E08A3C; }
+  .who { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .who img { width: 46px; height: 46px; border-radius: 7px; image-rendering: pixelated; background: var(--red3); flex-shrink: 0; }
+  .who .nm { font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .who small { display: block; color: var(--muted); font-size: 12px; font-weight: 500; }
+  .tiers { display: flex; gap: 6px; flex-wrap: wrap; }
+  .score2 b { font-family: "Lilita One"; font-weight: 400; font-size: 28px; line-height: 1; display: block; }
+  .score2 small { color: var(--red); font-size: 11px; font-weight: 800; letter-spacing: 1px; }
+  .empty { text-align: center; color: var(--muted); padding: 40px; background: var(--card); border: 2px dashed var(--line); border-radius: 12px; }
+
+  /* ETIQUETAS */
+  .plat { font-family: "Lilita One"; font-size: 11px; text-transform: uppercase; padding: 1px 7px; border-radius: 4px; }
+  .plat-PC { background: #2A2F3A; color: #A8C4FF; } .plat-Pojav { background: #16351F; color: #6EE7A0; } .plat-PC-Bomba { background: #3A2A12; color: #FFB15C; }
+  .tier { display: inline-flex; align-items: center; gap: 5px; font-family: "Lilita One"; font-size: 13px; padding: 4px 9px; border-radius: 6px; border: 2px solid rgba(0,0,0,.35); white-space: nowrap; }
+  .tier i { font-style: normal; font-family: Inter; font-weight: 800; font-size: 10px; opacity: .8; text-transform: uppercase; }
+  .tier.big { font-size: 18px; padding: 6px 14px; }
+  .t1 { background: linear-gradient(#FFE07A, #E8A800); color: #3A2500; }
+  .t2 { background: linear-gradient(#F2F2F2, #B8B8B8); color: #222; }
+  .t3 { background: linear-gradient(#F0A060, #B5652A); color: #2A1200; }
+  .t4 { background: #3A3F4A; color: #D6DEEA; }
+  .t5 { background: #2C2F33; color: #A9B0B8; }
+  .tu { background: #1A1A1A; color: #666; }
+
+  .legend { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 26px; align-items: center; color: var(--muted); font-size: 13px; }
+
+  footer { background: #0A0505; border-top: 2px solid var(--line); padding: 30px 0; text-align: center; color: #7A6666; font-size: 13px; }
+
+  @media (max-width: 980px) {
+    .links { display: none; position: absolute; top: 68px; left: 0; right: 0; flex-direction: column; background: #120909; padding: 16px; gap: 16px; border-bottom: 2px solid var(--line); }
+    .links.open { display: flex; }
+    .burger { display: block; }
+    .top .wrap { grid-template-columns: 1fr; }
+    .thead { display: none; }
+    .row { grid-template-columns: 48px 1fr 70px; grid-template-areas: "rk who sc" "tr tr tr"; padding: 12px 14px; row-gap: 10px; }
+    .row .rk { grid-area: rk; } .row .who { grid-area: who; } .row .tiers { grid-area: tr; } .row .score2 { grid-area: sc; }
+  }
+  @media (max-width: 620px) {
+    .best { min-height: 340px; padding: 22px; }
+    .best .body { height: 70%; right: 6px; opacity: .9; }
+    .best h1, .best .chips { max-width: 70%; }
+    .search { min-width: 0; width: 100%; }
+    .mode { padding: 8px 11px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a href="index.html" class="brand"><img src="icon.png" alt="" class="bicon"><span>IML</span></a>
+    <button class="burger" onclick="document.querySelector('.links').classList.toggle('open')">MENU</button>
+    <div class="links">
+      <a href="index.html#regras">Regras</a>
+      <a href="index.html#hierarquia">Hierarquia</a>
+      <a href="index.html#frotas">Frotas</a>
+      <a href="index.html#conquistas">Conquistas</a>
+      <a href="tiers.html" class="on">Tiers</a>
+    </div>
+  </div>
+</nav>
+
+<header class="top"><div class="wrap">
+  <div class="best" id="best"></div>
+  <div class="side">
+    <h2>Concorrentes</h2>
+    <div id="rivals" style="display:grid;gap:12px"></div>
+    <div class="how"><b>Como funciona:</b> cada tier vale pontos, e a soma de todos os modos dá a pontuação do jogador. <b>HT</b> é High Tier (alto) e <b>LT</b> é Low Tier (baixo).</div>
+  </div>
+</div></header>
+
+<section><div class="wrap">
+  <div class="lbhead">
+    <div><h2>Tiers <span>de PvP</span></h2><p>Os melhores jogadores do Império em cada modo de PvP.</p></div>
+    <label class="search"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="q" placeholder="Buscar jogador..." autocomplete="off"></label>
+  </div>
+  <div class="modes" id="modes"></div>
+  <div class="table">
+    <div class="thead"><span>Rank</span><span>Jogador</span><span id="colTier">Tiers</span><span>Pontos</span></div>
+    <div id="rows" style="display:grid;gap:10px"></div>
+  </div>
+  <div class="legend" id="legend"></div>
+</div></section>
+
+<footer>© 2026 IML. Todos os direitos reservados. Não somos afiliados à Mojang Studios.</footer>
+
+<script>
+/* =====================================================================
+   EDITE AQUI: os tiers de cada jogador.
+   - nick: o nick do Minecraft (mostra a skin).
+   - discord e plataforma: iguais aos do site.
+   - tiers: o tier em cada modo. Use HT1, LT1, HT2, LT2, HT3, LT3, HT4, LT4, HT5 ou LT5.
+     Modo sem teste: é só não escrever ele.
+   Exemplo: tiers: { Crystal: "HT3", Mace: "LT2", Sword: "HT4" }
+   ===================================================================== */
+const JOGADORES = [
+  { nick: "Skyzeraaaa", discord: "skyzeraaaa", plataforma: "PC", tiers: {} },
+  { nick: "LunnyZxzz_", discord: "lukezxzz_", plataforma: "PC Bomba", tiers: {} },
+  { nick: "ryzyoz", discord: "ryzyoz", plataforma: "PC", tiers: {} },
+  { nick: "LochyXx", discord: "lochyxx", plataforma: "PC", tiers: {} },
+  { nick: "lenyndocapa", discord: "porque0496", plataforma: "PC", tiers: {} },
+  { nick: "dark_trind", discord: "darak2_", plataforma: "Pojav", tiers: {} },
+  { nick: "Gatozedo", discord: ".gatozedo", plataforma: "Pojav", tiers: {} },
+  { nick: "DjThomasShelby", discord: "lgtizofx_", plataforma: "Pojav", tiers: {} },
+  { nick: "sr_lobodri", discord: "test_feijao", plataforma: "PC", tiers: {} },
+  { nick: "Itz_Castiel", discord: "thzin0008__77972", plataforma: "PC", tiers: {} },
+  { nick: "NoobSingularGG", discord: "lekgat4z_45380", plataforma: "PC", tiers: {} },
+  { nick: "Cekso", discord: "nerier_", plataforma: "PC", tiers: {} },
+  { nick: "tutab3nd", discord: "natan_59322", plataforma: "PC", tiers: {} },
+  { nick: "Shark_01", discord: "shark_44.", plataforma: "PC", tiers: {} },
+];
+
+/* Modos que aparecem nas abas (a ordem aqui é a ordem na tela). */
+const MODOS = ["Crystal", "Sword", "Mace", "Axe", "Netherite Pot", "SMP", "UHC", "Cart"];
+
+/* Pontos de cada tier. */
+const PONTOS = { HT1: 60, LT1: 45, HT2: 30, LT2: 20, HT3: 10, LT3: 6, HT4: 4, LT4: 3, HT5: 2, LT5: 1 };
+/* ===================== FIM DA PARTE EDITÁVEL ===================== */
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const clean = n => n.replace(/^\./, "");
+const head = (n, s) => `https://mc-heads.net/avatar/${encodeURIComponent(clean(n))}/${s}`;
+const bodyImg = n => `https://mc-heads.net/body/${encodeURIComponent(clean(n))}/300`;
+const norm = t => String(t || "").toUpperCase().trim();
+const pts = t => PONTOS[norm(t)] || 0;
+const tcls = t => { const m = norm(t).match(/[HL]T([1-5])/); return m ? "t" + m[1] : "tu"; };
+const chip = (t, mode, big) => `<span class="tier ${tcls(t)}${big ? " big" : ""}">${mode ? `<i>${esc(mode)}</i>` : ""}${esc(norm(t) || "UNR")}</span>`;
+const plat = p => p ? `<span class="plat plat-${esc(p.replace(/\s+/g, "-"))}">${esc(p)}</span>` : "";
+const total = j => Object.values(j.tiers || {}).reduce((a, t) => a + pts(t), 0);
+const ICON = {
+  Geral: '<path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>',
+  crown: '<path d="M2 7l5 5 5-8 5 8 5-5-2 12H4z"/>',
+};
+
+let modo = "Geral", busca = "";
+
+function ranking(m) {
+  const lista = JOGADORES.map(j => ({ ...j, score: m === "Geral" ? total(j) : pts(j.tiers?.[m]), tierModo: m === "Geral" ? "" : j.tiers?.[m] }));
+  return lista.sort((a, b) => b.score - a.score || a.nick.localeCompare(b.nick));
+}
+
+function renderTop() {
+  const r = ranking("Geral"), b = r[0];
+  const best = document.getElementById("best");
+  if (!b || b.score === 0) {
+    best.innerHTML = `<span class="tagline">Melhor do momento</span><h1>Em breve</h1><p class="disc">Os testes de tier ainda não começaram. Assim que os primeiros resultados saírem, o melhor do Império aparece aqui.</p>`;
+  } else {
+    const ts = Object.entries(b.tiers).filter(([, t]) => pts(t)).sort((x, y) => pts(y[1]) - pts(x[1])).slice(0, 4);
+    best.innerHTML = `<img class="body" src="${bodyImg(b.nick)}" alt="" onerror="this.remove()">
+      <span class="tagline"><svg class="ic" viewBox="0 0 24 24" style="width:14px;height:14px">${ICON.crown}</svg>Melhor do momento</span>
+      <h1>${esc(b.nick)}</h1><p class="disc">@${esc(clean(b.discord || ""))} ${plat(b.plataforma)}</p>
+      <div class="score"><div class="pts"><b>${b.score}</b><small>Pontuação total</small></div><div class="chips">${ts.map(([m, t]) => chip(t, m)).join("")}</div></div>`;
+  }
+  const cores = ["#D8D8D8", "#E08A3C", "#C9B5B5"];
+  document.getElementById("rivals").innerHTML = r.slice(1, 4).filter(j => j.score > 0).map((j, i) =>
+    `<div class="rival" style="--c:${cores[i]}"><span class="pos">#${i + 2}</span><img src="${head(j.nick, 88)}" alt=""><div><div class="n">${esc(j.nick)}</div><div class="p">${j.score} pontos</div></div></div>`).join("")
+    || `<div class="rival" style="--c:#5A2426"><div><div class="n">Aguardando testes</div><div class="p">Os próximos colocados aparecem aqui.</div></div></div>`;
+}
+
+function renderModes() {
+  document.getElementById("modes").innerHTML = ["Geral", ...MODOS].map(m =>
+    `<button class="mode${m === modo ? " on" : ""}" data-m="${esc(m)}">${m === "Geral" ? `<svg class="ic" viewBox="0 0 24 24">${ICON.Geral}</svg>` : ""}${esc(m)}</button>`).join("");
+  document.querySelectorAll(".mode").forEach(b => b.onclick = () => { modo = b.dataset.m; renderModes(); renderRows(); });
+}
+
+function renderRows() {
+  document.getElementById("colTier").textContent = modo === "Geral" ? "Tiers" : "Tier em " + modo;
+  let r = ranking(modo).map((j, i) => ({ ...j, pos: i + 1 }));
+  if (modo !== "Geral") r = r.filter(j => j.score > 0);
+  if (busca) r = r.filter(j => (j.nick + " " + (j.discord || "")).toLowerCase().includes(busca));
+  const el = document.getElementById("rows");
+  if (!r.length) { el.innerHTML = `<div class="empty">${busca ? "Nenhum jogador encontrado." : `Ninguém testado em ${esc(modo)} ainda.`}</div>`; return; }
+  el.innerHTML = r.map(j => {
+    const tiers = modo === "Geral"
+      ? (Object.entries(j.tiers || {}).filter(([, t]) => pts(t)).sort((a, b) => pts(b[1]) - pts(a[1])).map(([m, t]) => chip(t, m)).join("") || chip("", ""))
+      : chip(j.tierModo, "", true);
+    const cls = j.score > 0 && j.pos <= 3 ? ` top${j.pos}` : "";
+    return `<div class="row${cls}">
+      <div class="rk">${j.pos === 1 && j.score > 0 ? `<svg class="ic" viewBox="0 0 24 24">${ICON.crown}</svg>` : ""}#${j.pos}</div>
+      <div class="who"><img src="${head(j.nick, 92)}" alt="" loading="lazy"><div><div class="nm">${esc(j.nick)} ${plat(j.plataforma)}</div><small>@${esc(clean(j.discord || ""))}</small></div></div>
+      <div class="tiers">${tiers}</div>
+      <div class="score2"><b>${j.score}</b><small>PTS</small></div></div>`;
+  }).join("");
+}
+
+document.getElementById("legend").innerHTML = "<b style='color:#fff'>Pontos:</b> " + Object.entries(PONTOS).map(([t, p]) => `${chip(t, "")} ${p}`).join(" ");
+document.getElementById("q").oninput = e => { busca = e.target.value.toLowerCase().trim(); renderRows(); };
+renderTop(); renderModes(); renderRows();
+function fitName() { const h = document.querySelector('.best h1'); if (!h) return; h.style.fontSize = ''; let s = parseFloat(getComputedStyle(h).fontSize); while (h.scrollWidth > h.clientWidth && s > 24) { s -= 2; h.style.fontSize = s + 'px'; } }
+fitName(); addEventListener('resize', fitName); document.fonts && document.fonts.ready.then(fitName);
+</script>
+</body>
+</html>
