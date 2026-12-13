@@ -50,6 +50,7 @@ const I = {
   play: '<path d="M7 4l13 8-13 8z" fill="currentColor"/>',
   spark: '<path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>',
   heart: '<path d="M12 21s-8-5-8-11a5 5 0 0 1 8-4 5 5 0 0 1 8 4c0 6-8 11-8 11z"/>',
+  repeat: '<path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/>',
   home: '<path d="M3 11l9-8 9 8M5 9v12h14V9"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
   music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
@@ -633,55 +634,62 @@ R.musicas = () => {
   const ms = D.musicas;
   if (!ms.length) { $("#tracks").innerHTML = '<p class="empty">Nenhuma música ainda.</p>'; return; }
   const au = new Audio(); au.preload = "metadata";
-  let atual = -1, ctx = null, an = null, dados = null;
+  let atual = 0, ctx = null, an = null, dados = null, repetir = false;
   const fmt = t => isFinite(t) ? `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}` : "0:00";
-  $("#tracks").innerHTML = ms.map((m, i) => `<div class="track reveal" data-i="${i}">
-      <div class="cover"><img src="${esc(m.capa || "emblema.jpg")}" alt=""><span class="disc"></span></div>
-      <div class="tinfo"><b>${esc(m.titulo)}</b><small>${esc(m.descricao || "")}</small>
-        <div class="tbar"><div class="tfill"></div></div><div class="ttime"><span class="tc">0:00</span><span class="td">--:--</span></div></div>
-      <button class="tplay" aria-label="Tocar ${esc(m.titulo)}">${svg("play")}</button>
-      <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>`).join("");
-  const cards = [...document.querySelectorAll(".track")];
+  $("#ntot").textContent = ms.length;
+  $("#tracks").innerHTML = ms.map((m, i) => `<div class="trk reveal" data-i="${i}" tabindex="0">
+      <span class="tnum"><b>${String(i + 1).padStart(2, "0")}</b><span class="eq"><i></i><i></i><i></i><i></i></span></span>
+      <img src="${esc(m.capa || "emblema.jpg")}" alt="" loading="lazy">
+      <div class="tinf"><b>${esc(m.titulo)}</b><small>${esc(m.descricao || "IML")}</small></div>
+      <span class="tdur">--:--</span><button class="tplay" aria-label="Tocar ${esc(m.titulo)}">${svg("play")}</button></div>`).join("");
+  const rows = [...document.querySelectorAll(".trk")];
   const viz = $("#viz"), vx = viz.getContext("2d");
   const desenhar = () => {
     requestAnimationFrame(desenhar);
-    if (document.hidden || (au.paused && performance.now() - (desenhar.u || 0) < 50)) return; desenhar.u = performance.now();
+    if (document.hidden || (au.paused && performance.now() - (desenhar.u || 0) < 60)) return; desenhar.u = performance.now();
     if (viz.width !== viz.clientWidth || viz.height !== viz.clientHeight) { viz.width = viz.clientWidth; viz.height = viz.clientHeight; }
-    const W = viz.width, H = viz.height;
+    const W = viz.width, H = viz.height, n = 64, bw = W / n;
     vx.clearRect(0, 0, W, H);
-    const n = 48, bw = W / n;
     if (an && !au.paused) an.getByteFrequencyData(dados);
-    const gr = vx.createLinearGradient(0, H, 0, 0); gr.addColorStop(0, "#8A0000"); gr.addColorStop(.5, "#FF2A1F"); gr.addColorStop(1, "#FF3B30");
+    const gr = vx.createLinearGradient(0, H, 0, 0); gr.addColorStop(0, "rgba(138,0,0,.9)"); gr.addColorStop(1, "rgba(255,59,48,.25)");
     vx.fillStyle = gr;
     for (let i = 0; i < n; i++) {
-      const v = an && !au.paused ? dados[Math.floor(i * dados.length / n * .7)] / 255 : (.22 + .14 * Math.sin(performance.now() / 500 + i / 2.5));
-      const h = Math.max(4, v * H * .92);
-      vx.beginPath(); vx.roundRect ? vx.roundRect(i * bw + bw * .18, H - h, bw * .64, h, 4) : vx.rect(i * bw + bw * .18, H - h, bw * .64, h); vx.fill();
+      const v = an && !au.paused ? dados[Math.floor(i * dados.length / n * .7)] / 255 : (.12 + .08 * Math.sin(performance.now() / 500 + i / 2.5));
+      const h = Math.max(3, v * H * .8);
+      vx.fillRect(i * bw + bw * .2, H - h, bw * .6, h);
     }
   };
   desenhar();
-  const marcar = () => cards.forEach((c, i) => { const on = i === atual && !au.paused; c.classList.toggle("tocando", on); c.querySelector(".tplay").innerHTML = svg(on ? "pause" : "play"); });
+  const mostrar = () => {
+    const m = ms[atual];
+    $("#nowT").textContent = m.titulo; $("#nowS").textContent = m.descricao || "IML";
+    $("#plCover").src = m.capa || "emblema.jpg";
+    $("#letra").innerHTML = m.letra ? `<h3 class="ptitle">${svg("music")}Letra</h3><pre>${esc(m.letra)}</pre>` : "";
+  };
+  const marcar = () => {
+    const toc = !au.paused;
+    rows.forEach((r, i) => { r.classList.toggle("on", i === atual); r.classList.toggle("tocando", i === atual && toc); r.querySelector(".tplay").innerHTML = svg(i === atual && toc ? "pause" : "play"); });
+    $("#nowPlay").innerHTML = svg(toc ? "pause" : "play"); $(".player").classList.toggle("tocando", toc);
+    $("#plTag").innerHTML = `${svg(toc ? "music" : "play", "width:14px;height:14px")}${toc ? "Tocando agora" : "Pronto para tocar"}`;
+  };
   const tocar = i => {
     if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); an = ctx.createAnalyser(); an.fftSize = 256; dados = new Uint8Array(an.frequencyBinCount); ctx.createMediaElementSource(au).connect(an); an.connect(ctx.destination); } catch (e) { ctx = null; an = null; } }
     if (ctx && ctx.state === "suspended") ctx.resume();
-    if (i === atual) { au.paused ? au.play() : au.pause(); return; }
-    atual = i; au.src = ms[i].arquivo; au.play().catch(() => {});
-    $("#nowT").textContent = ms[i].titulo; $("#nowS").textContent = ms[i].descricao || "IML";
+    if (i === atual && au.src) { au.paused ? au.play() : au.pause(); return; }
+    atual = (i + ms.length) % ms.length; au.src = ms[atual].arquivo; au.play().catch(() => {}); mostrar();
   };
-  cards.forEach((c, i) => {
-    c.querySelector(".tplay").onclick = () => tocar(i);
-    c.querySelector(".tbar").onclick = e => { if (i !== atual || !au.duration) return; const r = e.currentTarget.getBoundingClientRect(); au.currentTime = (e.clientX - r.left) / r.width * au.duration; };
-  });
-  $("#nowPlay").onclick = () => tocar(atual < 0 ? 0 : atual);
+  rows.forEach((r, i) => { r.onclick = () => tocar(i); r.onkeydown = e => { if (e.key === "Enter") tocar(i); }; });
+  $("#nowPlay").onclick = () => tocar(atual);
+  $("#bPrev").onclick = () => { if (au.currentTime > 3) au.currentTime = 0; else tocar(atual - 1); };
+  $("#bNext").onclick = () => tocar(atual + 1);
+  $("#bRep").onclick = () => { repetir = !repetir; $("#bRep").classList.toggle("on", repetir); };
   $("#vol").oninput = e => au.volume = +e.target.value;
-  ["play", "pause", "ended"].forEach(ev => au.addEventListener(ev, () => { marcar(); $("#nowPlay").innerHTML = svg(au.paused ? "play" : "pause"); $(".now").classList.toggle("tocando", !au.paused); }));
-  au.addEventListener("ended", () => { if (atual < ms.length - 1) tocar(atual + 1); });
-  au.addEventListener("timeupdate", () => {
-    const c = cards[atual]; if (!c) return;
-    c.querySelector(".tfill").style.width = (au.currentTime / au.duration * 100 || 0) + "%";
-    c.querySelector(".tc").textContent = fmt(au.currentTime); c.querySelector(".td").textContent = fmt(au.duration);
-  });
-  ms.forEach((m, i) => { const a = new Audio(); a.preload = "metadata"; a.src = m.arquivo; a.onloadedmetadata = () => cards[i].querySelector(".td").textContent = fmt(a.duration); });
+  $("#prog2").onclick = e => { if (!au.duration) return; const r = e.currentTarget.getBoundingClientRect(); au.currentTime = (e.clientX - r.left) / r.width * au.duration; };
+  ["play", "pause"].forEach(ev => au.addEventListener(ev, marcar));
+  au.addEventListener("ended", () => { if (repetir) { au.currentTime = 0; au.play(); } else if (atual < ms.length - 1) tocar(atual + 1); else marcar(); });
+  au.addEventListener("timeupdate", () => { $("#fill2").style.width = (au.currentTime / au.duration * 100 || 0) + "%"; $("#tcur").textContent = fmt(au.currentTime); $("#tdur").textContent = fmt(au.duration); });
+  ms.forEach((m, i) => { const a = new Audio(); a.preload = "metadata"; a.src = m.arquivo; a.onloadedmetadata = () => { rows[i].querySelector(".tdur").textContent = fmt(a.duration); if (i === 0 && !au.src) $("#tdur").textContent = fmt(a.duration); }; });
+  mostrar(); marcar();
 };
 
 /* ---------- linha do tempo ---------- */

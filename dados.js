@@ -130,6 +130,7 @@ const DADOS = {
   ],
 
   // Músicas: arquivo é o nome do .mp3 no GitHub (dentro da pasta musicas).
+  // letra é opcional: escreva a letra usando \n para pular linha.
   Musicas: [
     { titulo: "Império Vermelho", descricao: "O hino da IML.", arquivo: "musicas/imperio-vermelho.mp3", capa: "banner2.jpg" },
   ],
