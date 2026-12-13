@@ -80,6 +80,7 @@ function preparar(raw) {
     regras: (raw.Regras || []).filter(r => r.titulo),
     mods: (raw.Mods || []).filter(m => m.nome),
     musicas: (raw.Musicas || []).filter(m => m.titulo),
+    historia: (raw.Historia || []).filter(h => h.titulo && h.data),
     discord: cfg.discord || "#",
   };
 }
@@ -604,20 +605,34 @@ R.musicas = () => {
 };
 
 /* ---------- linha do tempo ---------- */
+const TIPOS = {
+  inicio: { ic: "flag", nome: "Fundação" }, marco: { ic: "crown", nome: "Marco" }, vitoria: { ic: "trophy", nome: "Vitória" },
+  alianca: { ic: "users", nome: "Aliança" }, rival: { ic: "sword", nome: "Rival" }, queda: { ic: "flame", nome: "Queda" }, traicao: { ic: "x", nome: "Traição" },
+};
 R.historia = () => {
-  const l = [...D.conquistas].filter(c => c.quando).sort((a, b) => a.quando - b.quando);
+  const porTitulo = Object.fromEntries(D.conquistas.map(c => [c.titulo.trim().toLowerCase(), c]));
+  const usadas = new Set();
+  const itens = D.historia.map(h => {
+    const c = h.conquista ? porTitulo[h.conquista.trim().toLowerCase()] : null; if (c) usadas.add(c);
+    return { quando: parseData(h.data), tipo: TIPOS[h.tipo] ? h.tipo : "marco", titulo: h.titulo, texto: h.texto, c };
+  });
+  D.conquistas.filter(c => c.quando && !usadas.has(c)).forEach(c => itens.push({ quando: c.quando, tipo: "vitoria", titulo: c.titulo, texto: c.descricao, c }));
+  const l = itens.filter(x => x.quando).sort((a, b) => a.quando - b.quando);
   let mes = "";
-  $("#tl").innerHTML = '<div class="tl-line"><i id="tlfill"></i></div>' + l.map((c, i) => {
-    const m = c.quando.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+  $("#tl").innerHTML = '<div class="tl-line"><i id="tlfill"></i></div>' + l.map((x, i) => {
+    const m = x.quando.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
     const cab = m !== mes ? `<div class="tl-mes reveal"><span>${esc(m)}</span></div>` : ""; mes = m;
-    return `${cab}<div class="tl-item ${i % 2 ? "dir" : "esq"} reveal"><span class="tl-dot">${svg(tipoEvento(c.evento) === "Killer" ? "sword" : tipoEvento(c.evento) === "End" ? "flame" : tipoEvento(c.evento) === "Guerra" ? "shield" : "trophy")}</span>
-      <article class="tl-card" tabindex="0" data-i="${i}">${c.print ? `<div class="tl-pic">${mini(c.print, "pimg")}</div>` : ""}
-        <div class="tl-bd"><div class="meta">${chipD(c)}<span>${esc(c.evento)} • ${c.quando.toLocaleDateString("pt-BR")}</span></div><h3>${esc(c.titulo)}</h3>${c.premio ? `<p class="prem">${esc(c.premio)}</p>` : ""}<p>${esc(c.descricao)}</p></div></article></div>`;
-  }).join("") + `<div class="tl-fim reveal"><img src="emblema.jpg" alt=""><b>E a história continua...</b><small>A próxima conquista pode ter o seu nome.</small><a class="btn btn-red" href="recrutamento.html">${svg("play")}Entrar para a IML</a></div>`;
-  document.querySelectorAll(".tl-card").forEach(el => { const ab = () => abrirConquista(l[+el.dataset.i]); el.onclick = ab; el.onkeydown = e => { if (e.key === "Enter") ab(); }; });
+    const t = TIPOS[x.tipo], c = x.c;
+    return `${cab}<div class="tl-item ${i % 2 ? "dir" : "esq"} tl-${x.tipo} reveal"><span class="tl-dot">${svg(t.ic)}</span>
+      <article class="tl-card${c ? " clic" : ""}"${c ? ` tabindex="0" data-i="${i}"` : ""}>${c && c.print ? `<div class="tl-pic">${mini(c.print, "pimg")}</div>` : ""}
+        <div class="tl-bd"><div class="meta"><span class="tl-tipo">${t.nome}</span><span>${x.quando.toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" })}</span></div>
+        <h3>${esc(x.titulo)}</h3>${c && c.premio ? `<p class="prem">${esc(c.premio)}</p>` : ""}<p>${esc(x.texto)}</p>${c ? `<span class="tl-ver">${svg("zoom", "width:15px;height:15px")}Ver o print</span>` : ""}</div></article></div>`;
+  }).join("") + `<div class="tl-fim reveal"><img src="emblema.jpg" alt=""><b>E a história continua...</b><small>O próximo capítulo pode ter o seu nome.</small><a class="btn btn-red" href="recrutamento.html">${svg("play")}Entrar para a IML</a></div>`;
+  document.querySelectorAll(".tl-card.clic").forEach(el => { const ab = () => abrirConquista(l[+el.dataset.i].c); el.onclick = ab; el.onkeydown = e => { if (e.key === "Enter") ab(); }; });
   const tl = $("#tl"), f = $("#tlfill");
+  let pend = false;
   const enche = () => { const r = tl.getBoundingClientRect(); const k = Math.min(1, Math.max(0, (innerHeight * .6 - r.top) / r.height)); f.style.transform = `scaleY(${k})`; };
-  addEventListener("scroll", enche, { passive: true }); enche();
+  addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; enche(); }); } }, { passive: true }); enche();
 };
 
 /* ---------- início ---------- */

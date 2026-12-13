@@ -101,6 +101,32 @@ const DADOS = {
     { nome: "Clean Menus", versao: "2.1.0", descricao: "Tira o borrão e o escurecido do fundo dos menus: inventário, baús e menu de pausa.", requisitos: "SkyLib", arquivo: "" },
   ],
 
+  // História: os momentos da IML na linha do tempo.
+  // tipo: inicio, marco, vitoria, alianca, rival, queda ou traicao.
+  // conquista: título exato de uma conquista para mostrar o print dela (ou deixe "").
+  // Conquistas que não estão aqui aparecem na linha do tempo sozinhas.
+  Historia: [
+    { data: "2025-01-21", tipo: "inicio", titulo: "O começo de tudo", texto: "Skyzeraaaa entra na RXX pela primeira vez, sem imaginar que estava prestes a fazer história. Nascia ali a IML.", conquista: "" },
+    { data: "2025-02-02", tipo: "queda", titulo: "A primeira queda", texto: "A base da IML é raidada por jogadores de ESP. Foi o primeiro golpe, e não seria o último.", conquista: "" },
+    { data: "2025-06-06", tipo: "marco", titulo: "De volta ao topo", texto: "A temporada reseta e a IML recomeça do zero. Pouco tempo depois, o Império já estava de volta ao top 1.", conquista: "" },
+    { data: "2025-12-18", tipo: "queda", titulo: "Sem o Imperador", texto: "No Killer anual, a IML perde. O Imperador não estava presente, e o Império sentiu a falta do seu líder.", conquista: "" },
+    { data: "2026-01-12", tipo: "rival", titulo: "A ascensão da ILN", texto: "O clã ILN vence o Killer totalmente no xit e passa a se achar o maior do servidor.", conquista: "" },
+    { data: "2026-01-20", tipo: "alianca", titulo: "O troco", texto: "Skyzeraaaa volta de viagem e, conversando com ryzyoz, descobre a ILN se achando. No mesmo dia, a IML infiltra um jogador no clã deles, e Skyzeraaaa elimina os líderes de auto-totem. Sem saber, ali nascia a maior aliança que o servidor já viu.", conquista: "" },
+    { data: "2026-04-15", tipo: "queda", titulo: "A guerra interna", texto: "Uma briga entre Skyzeraaaa e Gatozedo vira uma guerra dentro do próprio clã. No fim, metade dos spawners foi explodida e a IML ficou praticamente abandonada. Sem ninguém ao seu lado, Skyzeraaaa vai para um clã rival.", conquista: "" },
+    { data: "2026-04-20", tipo: "marco", titulo: "O renascimento do Império", texto: "LunnyZxzz_ chama Skyzeraaaa no privado pedindo a farm de alquimia e leva uma bronca, porque ninguém tinha aparecido depois do que aconteceu. Então Lunny conta que o rival estava se achando com a besta lendária, e que ryzyoz e LochyXx também estavam reclamando deles. Skyzeraaaa e Lunny chamam os dois para uma reunião, e ali nasce o plano: se aliar e roubar a besta lendária do rival, à qual Skyzeraaaa tinha acesso. No fim, a IML se reconstrói mais forte do que nunca, com uma besta lendária e a aliança mais poderosa que o servidor já viu.", conquista: "" },
+    { data: "2026-05-10", tipo: "vitoria", titulo: "Primeiro Killer da nova era", texto: "O Império reconstruído conquista o Killer e mostra que voltou para ficar.", conquista: "Primeiro Killer da IML" },
+    { data: "2026-05-14", tipo: "rival", titulo: "Surge um novo rival", texto: "Aparece um novo rival fraco. No futuro, eles mostrariam que, quando perdem, apelam para o vazamento de dados.", conquista: "" },
+    { data: "2026-05-16", tipo: "vitoria", titulo: "O End é nosso", texto: "A IML domina o evento do End e garante os ovos do dragão.", conquista: "Ovo do Dragão é da IML" },
+    { data: "2026-06-22", tipo: "traicao", titulo: "O infiltrado", texto: "LgtizoFx_ entra na IML como infiltrado dos rivais. A traição faz Skyzeraaaa repensar todo o jeito de recrutar, e é daí que vem o sistema de recrutamento que o Império usa hoje.", conquista: "" },
+    { data: "2026-07-27", tipo: "queda", titulo: "O banimento", texto: "O dono do servidor bane todos os membros da IML sem motivo justo, por não gostar do clã, principalmente do Skyzeraaaa.", conquista: "" },
+    { data: "2026-10-05", tipo: "marco", titulo: "A primeira porta", texto: "Depois de muito tempo, Skyzeraaaa finalmente consegue falar com a sub-gerente da RXX, explica a situação e pede contato com a sub-dona.", conquista: "" },
+    { data: "2026-10-07", tipo: "marco", titulo: "A justiça chega", texto: "Skyzeraaaa fala com a sub-dona e consegue derrubar o próprio banimento. Aos poucos, cada membro do Império foi desbanido.", conquista: "" },
+    { data: "2026-10-11", tipo: "vitoria", titulo: "Campeã da Guerra", texto: "A IML vence o evento Guerra, mesmo com bots em cima dos nossos membros.", conquista: "IML campeã da Guerra" },
+    { data: "2026-10-15", tipo: "vitoria", titulo: "Duas horas de caçada", texto: "Mais um Killer para o Império, depois de duas horas de perseguição.", conquista: "Killer vencido pela IML" },
+    { data: "2026-10-25", tipo: "traicao", titulo: "A traição dos fiéis", texto: "Dois membros que pareciam fiéis ao Império se revelam espiões do rival e traem a IML. Mas o plano deles falhou: a IML conseguiu tirar os spawners da base a tempo e ainda saiu no lucro, com uma marreta do Thor.", conquista: "" },
+    { data: "2026-12-06", tipo: "vitoria", titulo: "O massacre do End", texto: "A IML elimina todos os rivais no evento do End e conquista o seu quarto ovo do dragão.", conquista: "O End é da IML" },
+  ],
+
   // Músicas: arquivo é o nome do .mp3 no GitHub (dentro da pasta musicas).
   Musicas: [
     { titulo: "Império Vermelho", descricao: "O hino da IML.", arquivo: "musicas/imperio-vermelho.mp3", capa: "banner2.jpg" },

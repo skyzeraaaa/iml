@@ -835,3 +835,17 @@ body::before { display: none !important; }
 .brand small, .dhead small { color: #FFFFFF !important; }
 .fbrand div { color: #FFFFFF; }
 .pi-on { color: #FFA41B !important; border-color: rgba(255,164,27,.4) !important; background: rgba(255,164,27,.1) !important; }
+
+/* história: tipos de momento */
+.tl-card { cursor: default; }
+.tl-card.clic { cursor: pointer; }
+.tl-tipo { font-family: "Lilita One"; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; padding: 2px 8px; border-radius: 6px; color: #fff; background: #B00000; }
+.tl-ver { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 12px; font-weight: 800; text-transform: uppercase; color: #FF4A3D; }
+.tl-bd p:not(.prem) { color: #CDBABA; line-height: 1.55; }
+.tl-inicio .tl-tipo, .tl-marco .tl-tipo { background: #FFFFFF; color: #8A0000; }
+.tl-alianca .tl-tipo { background: #2A2A2A; color: #fff; }
+.tl-rival .tl-tipo { background: #3A0A0A; color: #FF6A5F; border: 1px solid #8A0000; }
+.tl-queda .tl-tipo, .tl-traicao .tl-tipo { background: #111; color: #9A8A8A; border: 1px solid #3A2A2A; }
+.tl-queda .tl-card, .tl-traicao .tl-card { background: linear-gradient(165deg, #1A1111, #0D0808) padding-box, linear-gradient(140deg, #4A3030, #1A1010 50%, #4A3030) border-box !important; }
+.tl-queda .tl-dot, .tl-traicao .tl-dot { border-color: #5A4A4A !important; color: #9A8A8A !important; box-shadow: none !important; background: #120C0C !important; }
+.tl-inicio .tl-dot { background: #E10600 !important; color: #fff !important; border-color: #fff !important; }
