@@ -372,14 +372,17 @@ R.hierarquia = () => {
   const nRec = D.membros.filter(m => m.recruta).length;
   $("#hstats").innerHTML = [[D.membros.length - nRec, "membros oficiais", "users"], [nRec, "recrutas em teste", "flag"], [D.cargos.length, "cargos", "crown"], [D.frotas.length, "frotas", "shield"]]
     .map(([n, l, ic]) => `<div class="hst"><span class="hi">${svg(ic)}</span><b data-count="${n}">0</b><span>${l}</span></div>`).join("");
-  // todos os membros num cartão só, na ordem dos cargos
-  const todos = D.cargos.flatMap(c => doCargo(c).map(m => ({ m, c })));
-  $("#lideres").innerHTML = "";
-  $("#ranks").innerHTML = `<div class="mgrid3">${todos.map(({ m, c }) => `<a class="lider full reveal" href="perfil.html?nick=${encodeURIComponent(m.nick)}" style="--c:${esc(c.cor || "#E10600")}">
+  // Imperador e Vice em destaque
+  $("#lideres").innerHTML = lid.flatMap(c => doCargo(c).map(m => ({ m, c }))).map(({ m, c }) => `<a class="lider full reveal" href="perfil.html?nick=${encodeURIComponent(m.nick)}" style="--c:${esc(c.cor || "#E10600")}">
       <div class="lbody"><img src="${bodyImg(m.nick)}" alt="" loading="lazy" onerror="this.src='${head(m.nick, 160)}'"></div>
-      <div class="linfo"><span class="cargo" style="--c:${esc(c.cor || "#E10600")}">${svg(lid.includes(c) ? "crown" : m.recruta ? "flag" : "shield", "width:14px;height:14px")}${esc(c.nome)}</span>
+      <div class="linfo"><span class="cargo" style="--c:${esc(c.cor || "#E10600")}">${svg("crown", "width:14px;height:14px")}${esc(c.nome)}</span>
         <h3>${esc(m.nick)}</h3><p class="ldisc">${m.discord ? "@" + esc(clean(m.discord)) : ""} ${plat(m.plataforma)}</p>
-        <p class="ldesc">${esc(c.descricao)}</p><span class="lver">Ver perfil${svg("right", "width:15px;height:15px")}</span></div></a>`).join("")}</div>`;
+        <p class="ldesc">${esc(c.descricao)}</p><span class="lver">Ver perfil${svg("right", "width:15px;height:15px")}</span></div></a>`).join("");
+  // os outros cargos: um embaixo do outro, com os membros do lado
+  $("#ranks").innerHTML = D.cargos.filter(c => !lid.includes(c)).map(c => {
+    const ms = doCargo(c);
+    return `<div class="rank reveal" style="--c:${esc(c.cor || "#E10600")}"><div><h3>${esc(c.nome)}<span class="cnt">${ms.length}</span></h3><p>${esc(c.descricao)}</p></div>${people(ms)}</div>`;
+  }).join("");
   const caber = () => document.querySelectorAll(".lider.full h3").forEach(h => { h.style.fontSize = ""; let f = parseFloat(getComputedStyle(h).fontSize); while (h.scrollWidth > h.clientWidth && f > 15) { f -= 1; h.style.fontSize = f + "px"; } });
   caber(); addEventListener("resize", caber); if (document.fonts) document.fonts.ready.then(caber);
   $("#fleets").innerHTML = D.frotas.map((f, i) => {
