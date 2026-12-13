@@ -895,3 +895,18 @@ body::before { display: none !important; }
   .rank2 { padding: 16px; } .mgrid3 { grid-template-columns: 1fr; }
 }
 @media (max-width: 620px) { .hstats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .hst { padding: 8px 10px 8px 8px; gap: 8px; } .hst span:last-child { font-size: 12px; line-height: 1.2; } }
+
+/* cartões dos membros no estilo do Imperador */
+.mgrid3 { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
+.lider.mini { grid-template-columns: 96px 1fr; border-radius: 18px; border-width: 1.5px; transition: transform .25s cubic-bezier(.3,1.4,.5,1), box-shadow .25s; }
+.lider.mini:hover { transform: translateY(-4px); box-shadow: 0 12px 26px rgba(0,0,0,.45), 0 0 20px color-mix(in srgb, var(--c) 25%, transparent); }
+.lider.mini .lbody { padding-top: 12px; }
+.lider.mini .lbody img { height: 124px; }
+.lider.mini .linfo { padding: 14px 14px 14px 4px; gap: 4px; }
+.lider.mini h3 { font-size: 21px; margin-top: 2px; }
+.lider.mini .cargo { font-size: 11px; padding: 2px 8px; }
+.lider.mini .ldisc { font-size: 12px; }
+.lider.mini .lver { font-size: 11px; padding-top: 4px; }
+@media (max-width: 620px) { .mgrid3 { grid-template-columns: 1fr; } .lider.mini { grid-template-columns: 90px 1fr; } .lider.mini .lbody img { height: 116px; } }
+.rank2 .lider h3 { color: #fff; display: block; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.lider.mini .linfo { min-width: 0; }

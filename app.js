@@ -286,7 +286,7 @@ function efeitos() {
 
 function inclinar() {
   if (reduz || tocavel) return;
-  document.querySelectorAll(".lider, .feat, .acard, .rule, .mod, .fleet, .step, .best, .cta, .rank, .pcard, .track, .tl-card").forEach(el => {
+  document.querySelectorAll(".lider:not(.mini), .feat, .acard, .rule, .mod, .fleet, .step, .best, .cta, .rank, .pcard, .track, .tl-card").forEach(el => {
       if (el.dataset.tilt) return; el.dataset.tilt = 1; el.classList.add("tilt");
       el.insertAdjacentHTML("beforeend", '<i class="shine" aria-hidden="true"></i>');
       const forte = el.matches(".rank, .cta, .best, .track") ? 1.5 : 4;
@@ -379,13 +379,16 @@ R.hierarquia = () => {
       <div class="linfo"><span class="cargo" style="--c:${esc(c.cor || "#E10600")}">${svg("crown", "width:14px;height:14px")}${esc(c.nome)}</span>
         <h3>${esc(m.nick)}</h3><p class="ldisc">${m.discord ? "@" + esc(clean(m.discord)) : ""} ${plat(m.plataforma)}</p>
         <p class="ldesc">${esc(c.descricao)}</p><span class="lver">Ver perfil${svg("right", "width:15px;height:15px")}</span></div></a>`).join("");
-  const mcard = m => `<a class="mcard" href="perfil.html?nick=${encodeURIComponent(m.nick)}"><img src="${head(m.nick, 96)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
-      <div><b>${esc(m.nick)}</b><small>${m.discord ? "@" + esc(clean(m.discord)) : "&nbsp;"}</small><span class="mtags">${plat(m.plataforma)}</span></div></a>`;
+  const mcard = (m, c) => `<a class="lider mini" href="perfil.html?nick=${encodeURIComponent(m.nick)}" style="--c:${esc(c.cor || "#E10600")}">
+      <div class="lbody"><img src="${bodyImg(m.nick)}" alt="" loading="lazy" onerror="this.src='${head(m.nick, 120)}'"></div>
+      <div class="linfo"><span class="cargo" style="--c:${esc(c.cor || "#E10600")}">${esc(m.recruta ? "Recruta" : c.nome)}</span>
+        <h3>${esc(m.nick)}</h3><p class="ldisc">${m.discord ? "@" + esc(clean(m.discord)) : ""} ${plat(m.plataforma)}</p>
+        <span class="lver">Ver perfil${svg("right", "width:14px;height:14px")}</span></div></a>`;
   $("#ranks").innerHTML = resto.map(c => {
     const ms = doCargo(c), n = D.cargos.indexOf(c) + 1;
     return `<div class="rank2 reveal" style="--c:${esc(c.cor || "#E10600")}"><div class="rhead"><span class="rnum">${String(n).padStart(2, "0")}</span>
       <div><h3>${esc(c.nome)}<span class="cnt">${ms.length}</span></h3><p>${esc(c.descricao)}</p></div></div>
-      ${ms.length ? `<div class="mgrid3">${ms.map(mcard).join("")}</div>` : '<p class="empty">Ninguém aqui ainda.</p>'}</div>`;
+      ${ms.length ? `<div class="mgrid3">${ms.map(m => mcard(m, c)).join("")}</div>` : '<p class="empty">Ninguém aqui ainda.</p>'}</div>`;
   }).join("");
   $("#fleets").innerHTML = D.frotas.map((f, i) => {
     const ms = D.membros.filter(m => (m.frota || "").trim().toLowerCase() === f.nome.trim().toLowerCase());
