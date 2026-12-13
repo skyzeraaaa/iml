@@ -1213,3 +1213,36 @@ body::before { display: none !important; }
 .vpct { min-width: 36px; text-align: right; color: var(--muted); font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
 @media (max-width: 760px) { .player .volw { width: auto; margin: 8px auto 0; } #vol { width: 140px; } }
 .ic .pz { stroke: none; }
+
+/* ===================== MODS ===================== */
+#mstats { margin-bottom: 30px; }
+.mods2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+.mod2 { display: flex; flex-direction: column; gap: 14px; padding: 24px; border-radius: 22px; scroll-margin-top: 100px; border: 2px solid transparent;
+  background: linear-gradient(165deg, #231012, #110808 75%) padding-box, var(--gradb) border-box; }
+.mod2.base { grid-column: 1 / -1; background: radial-gradient(ellipse at 0% 0%, rgba(225,6,0,.25), transparent 55%) padding-box, linear-gradient(165deg, #2A0F10, #110808 75%) padding-box, linear-gradient(140deg, #E10600, rgba(60,8,8,.6) 45%, #E10600) border-box; }
+.mod2:target { box-shadow: 0 0 0 2px #fff, 0 0 30px rgba(225,6,0,.4); }
+.mtop { display: flex; align-items: center; gap: 14px; }
+.mi2 { width: 54px; height: 54px; flex-shrink: 0; display: grid; place-items: center; border-radius: 15px; color: #FFA41B; background: rgba(255,164,27,.1); border: 1px solid rgba(255,164,27,.4); }
+.mi2 .ic { width: 26px; height: 26px; }
+.mod2 h3 { font-family: "Lilita One"; font-weight: 400; font-size: 24px; line-height: 1.05; text-transform: uppercase; }
+.mod2.base h3 { font-size: 32px; }
+.mver, .mbase { display: inline-block; margin: 6px 6px 0 0; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 6px; }
+.mver { color: #fff; background: rgba(255,255,255,.08); }
+.mbase { color: #fff; background: var(--grad); text-transform: uppercase; }
+.mdesc { color: #D9C4C4; font-size: 15px; line-height: 1.6; flex: 1; }
+.mreq { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.mreq small { color: var(--muted); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; }
+.mreq > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.rq { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; color: #E8D6D6; padding: 4px 10px; border-radius: 8px; background: rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.08); }
+.rq .ic { color: #FFA41B; }
+a.rq:hover { border-color: rgba(225,6,0,.6); color: #fff; }
+.rq.ok { color: #9FE0B5; border-color: rgba(59,234,122,.25); } .rq.ok .ic { color: #3BEA7A; }
+.mbtn { padding-top: 14px; border-top: 1px solid rgba(255,255,255,.07); }
+.passos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.passos > div { padding: 20px; border-radius: 18px; background: rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.07); }
+.passos b { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; font-family: "Lilita One"; font-weight: 400; font-size: 18px; color: #fff; background: var(--grad); margin-bottom: 12px; }
+.passos h4 { font-family: "Lilita One"; font-weight: 400; font-size: 17px; text-transform: uppercase; margin-bottom: 4px; }
+.passos p { color: var(--muted); font-size: 14px; line-height: 1.55; }
+.passos code { font-size: 12px; color: #fff; background: rgba(255,255,255,.08); padding: 1px 6px; border-radius: 5px; }
+@media (max-width: 860px) { .mods2 { grid-template-columns: 1fr; } .passos { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .passos { grid-template-columns: 1fr; } }

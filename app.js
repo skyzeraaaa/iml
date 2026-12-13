@@ -297,7 +297,7 @@ function efeitos() {
 
 function inclinar() {
   if (reduz || tocavel) return;
-  document.querySelectorAll(".cdest, .rule2, .pp-card, .lider, .feat, .acard, .rule, .mod, .fleet, .step, .best, .cta, .rank, .pcard, .track, .tl-card").forEach(el => {
+  document.querySelectorAll(".mod2, .cdest, .rule2, .pp-card, .lider, .feat, .acard, .rule, .mod, .fleet, .step, .best, .cta, .rank, .pcard, .track, .tl-card").forEach(el => {
       if (el.dataset.tilt) return; el.dataset.tilt = 1; el.classList.add("tilt");
       el.insertAdjacentHTML("beforeend", '<i class="shine" aria-hidden="true"></i>');
       const forte = el.matches(".rank, .cta, .best, .track") ? 1.5 : 4;
@@ -446,9 +446,28 @@ R.regras = () => {
 };
 
 R.mods = () => {
-  $("#modlist").innerHTML = D.mods.map(m => `<div class="mod reveal"><div class="top"><span class="mi">${svg("box")}</span><span class="ver">v${esc(m.versao)}</span></div>
-    <h3>${esc(m.nome)}</h3><p>${esc(m.descricao)}</p><p class="req"><b>Requisitos:</b> ${esc(m.requisitos || "Nenhum")}</p>
-    ${m.arquivo ? `<a class="btn btn-red btn-sm" href="${esc(m.arquivo)}" download>Baixar</a>` : `<a class="btn btn-line btn-sm" href="${esc(D.discord)}" target="_blank" rel="noopener">Pegar no Discord</a>`}</div>`).join("");
+  const slug = n => "mod-" + String(n).toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-");
+  const nomes = D.mods.map(m => m.nome);
+  const reqs = m => {
+    const t = String(m.requisitos || "").trim();
+    if (!t || /^nenhum/i.test(t)) return `<span class="rq ok">${svg("shield", "width:13px;height:13px")}Funciona sozinho</span>`;
+    return t.split(/\s*(?:,| e )\s*/).filter(Boolean).map(p => {
+      const alvo = nomes.find(n => p.toLowerCase().startsWith(n.toLowerCase()));
+      return alvo ? `<a class="rq" href="#${slug(alvo)}">${svg("box", "width:13px;height:13px")}${esc(p)}</a>` : `<span class="rq">${svg("box", "width:13px;height:13px")}${esc(p)}</span>`;
+    }).join("");
+  };
+  const usam = n => D.mods.filter(m => String(m.requisitos || "").toLowerCase().includes(n.toLowerCase())).length;
+  $("#mstats").innerHTML = [[D.mods.length, "mods do Império", "box"], ["1.21.11", "versão do Minecraft", "sword"], ["Fabric", "loader", "flag"], ["Skyzeraaaa", "criador", "crown"]]
+    .map(([n, l, ic]) => `<div class="hst"><span class="hi">${svg(ic)}</span><b${typeof n === "number" ? ` data-count="${n}"` : ""}>${typeof n === "number" ? 0 : esc(n)}</b><span>${l}</span></div>`).join("");
+  const botao = m => m.arquivo ? `<a class="btn btn-red btn-sm" href="${esc(m.arquivo)}" download>${svg("down", "width:16px;height:16px")}Baixar</a>` : `<a class="btn btn-line btn-sm" href="${esc(D.discord)}" target="_blank" rel="noopener">${svg("chat", "width:16px;height:16px")}Pegar no Discord</a>`;
+  $("#modlist").innerHTML = D.mods.map((m, i) => {
+    const n = usam(m.nome);
+    return `<article class="mod2 reveal${i === 0 ? " base" : ""}" id="${slug(m.nome)}">
+      <div class="mtop"><span class="mi2">${svg(i === 0 ? "crown" : "box")}</span><div><h3>${esc(m.nome)}</h3><span class="mver">v${esc(m.versao)}</span>${i === 0 && n ? `<span class="mbase">Base de ${n} mods</span>` : ""}</div></div>
+      <p class="mdesc">${esc(m.descricao)}</p>
+      <div class="mreq"><small>Precisa de</small><div>${reqs(m)}</div></div>
+      <div class="mbtn">${botao(m)}</div></article>`;
+  }).join("");
 };
 
 R.recrutamento = () => {
