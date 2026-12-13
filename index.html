@@ -424,6 +424,7 @@ const roman = n => ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII
 const clean = n => n.replace(/^\./, "");
 const headUrl = (n, s) => `https://mc-heads.net/avatar/${encodeURIComponent(clean(n))}/${s}`;
 const person = m => `<div class="person"><div class="ava"><img src="${headUrl(m.nick, 68)}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${esc((clean(m.nick)[0] || "?").toUpperCase())}'))"></div><div class="pname"><span>${esc(m.nick)}${m.plataforma ? ` <span class="plat plat-${esc(m.plataforma.replace(/\s+/g, "-"))}">${esc(m.plataforma)}</span>` : ""}${m.recruta ? ' <span class="rec">Recruta</span>' : ""}</span>${m.discord ? `<small>@${esc(m.discord.replace(/^@/, ""))}</small>` : ""}</div></div>`;
+const people = l => l.length ? `<div class="people">${l.map(person).join("")}</div>` : '<p class="empty">Ninguém no cargo ainda.</p>';
 const fmtDate = s => { const d = new Date(s); return isNaN(d) ? esc(s) : d.toLocaleDateString("pt-BR") + " às " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); };
 const IC = {
   sword: '<path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/>',
