@@ -286,7 +286,7 @@ function efeitos() {
 
 function inclinar() {
   if (reduz || tocavel) return;
-  document.querySelectorAll(".lider:not(.mini), .feat, .acard, .rule, .mod, .fleet, .step, .best, .cta, .rank, .pcard, .track, .tl-card").forEach(el => {
+  document.querySelectorAll(".lider, .feat, .acard, .rule, .mod, .fleet, .step, .best, .cta, .rank, .pcard, .track, .tl-card").forEach(el => {
       if (el.dataset.tilt) return; el.dataset.tilt = 1; el.classList.add("tilt");
       el.insertAdjacentHTML("beforeend", '<i class="shine" aria-hidden="true"></i>');
       const forte = el.matches(".rank, .cta, .best, .track") ? 1.5 : 4;
@@ -379,16 +379,19 @@ R.hierarquia = () => {
       <div class="linfo"><span class="cargo" style="--c:${esc(c.cor || "#E10600")}">${svg("crown", "width:14px;height:14px")}${esc(c.nome)}</span>
         <h3>${esc(m.nick)}</h3><p class="ldisc">${m.discord ? "@" + esc(clean(m.discord)) : ""} ${plat(m.plataforma)}</p>
         <p class="ldesc">${esc(c.descricao)}</p><span class="lver">Ver perfil${svg("right", "width:15px;height:15px")}</span></div></a>`).join("");
-  const mcard = (m, c) => `<a class="lider mini" href="perfil.html?nick=${encodeURIComponent(m.nick)}" style="--c:${esc(c.cor || "#E10600")}">
-      <div class="lbody"><img src="${bodyImg(m.nick)}" alt="" loading="lazy" onerror="this.src='${head(m.nick, 120)}'"></div>
-      <div class="linfo"><h3>${esc(m.nick)}</h3><p class="ldisc">${m.discord ? "@" + esc(clean(m.discord)) : ""} ${plat(m.plataforma)}</p>
-        <span class="lver">Ver perfil${svg("right", "width:14px;height:14px")}</span></div></a>`;
+  const mcard = (m, c) => `<a class="lider full" href="perfil.html?nick=${encodeURIComponent(m.nick)}" style="--c:${esc(c.cor || "#E10600")}">
+      <div class="lbody"><img src="${bodyImg(m.nick)}" alt="" loading="lazy" onerror="this.src='${head(m.nick, 160)}'"></div>
+      <div class="linfo"><span class="cargo" style="--c:${esc(c.cor || "#E10600")}">${svg(m.recruta ? "flag" : "shield", "width:14px;height:14px")}${esc(m.recruta ? "Recruta" : c.nome)}</span>
+        <h3>${esc(m.nick)}</h3><p class="ldisc">${m.discord ? "@" + esc(clean(m.discord)) : ""} ${plat(m.plataforma)}</p>
+        <span class="lver">Ver perfil${svg("right", "width:15px;height:15px")}</span></div></a>`;
   $("#ranks").innerHTML = resto.map(c => {
     const ms = doCargo(c), n = D.cargos.indexOf(c) + 1;
     return `<div class="rank2 reveal" style="--c:${esc(c.cor || "#E10600")}"><div class="rhead"><div class="rline"><span class="rnum">${String(n).padStart(2, "0")}</span>
       <h3>${esc(c.nome)}</h3><span class="cnt">${ms.length} ${ms.length === 1 ? "membro" : "membros"}</span></div><p>${esc(c.descricao)}</p></div>
       ${ms.length ? `<div class="mgrid3">${ms.map(m => mcard(m, c)).join("")}</div>` : '<p class="empty">Ninguém aqui ainda.</p>'}</div>`;
   }).join("");
+  const caber = () => document.querySelectorAll(".rank2 .lider.full h3").forEach(h => { h.style.fontSize = ""; let f = parseFloat(getComputedStyle(h).fontSize); while (h.scrollWidth > h.clientWidth && f > 15) { f -= 1; h.style.fontSize = f + "px"; } });
+  caber(); addEventListener("resize", caber); if (document.fonts) document.fonts.ready.then(caber);
   $("#fleets").innerHTML = D.frotas.map((f, i) => {
     const ms = D.membros.filter(m => (m.frota || "").trim().toLowerCase() === f.nome.trim().toLowerCase());
     const cmd = ms.filter(m => /comand/i.test(m.funcao || "")), mem = ms.filter(m => !/comand/i.test(m.funcao || ""));

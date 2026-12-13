@@ -932,3 +932,15 @@ body::before { display: none !important; }
   .rline { flex-wrap: wrap; } .rank2 h3 { font-size: 22px; }
   .mgrid3 .lider.mini { width: 100%; }
 }
+
+/* todos os membros com o mesmo cartão do Imperador */
+.mgrid3 { gap: 20px; }
+.mgrid3 .lider.full { width: 370px; min-height: 230px; }
+.rank2 .lider.full h3 { color: #fff; font-size: clamp(24px, 2.4vw, 30px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; display: block; }
+.lider.full .linfo { min-width: 0; justify-content: center; padding-right: 18px; }
+.lider.full .lver { margin-top: 14px; }
+@media (max-width: 620px) { .mgrid3 .lider.full { width: 100%; min-height: 0; } .lider.full { grid-template-columns: 110px 1fr; } .lider.full .lbody img { height: 150px; } }
+.mgrid3 .lider.full { width: 470px; }
+.rank2 .lider.full h3 { font-size: 30px; text-overflow: clip; }
+@media (max-width: 1000px) { .mgrid3 .lider.full { width: calc(50% - 10px); } }
+@media (max-width: 760px) { .mgrid3 .lider.full { width: 100%; } }
