@@ -23,7 +23,7 @@ const NAV = [
     { href: "musicas.html", id: "musicas", nome: "Músicas", ic: "music", desc: "Os hinos da IML" },
     { href: "mods.html", id: "mods", nome: "Mods", ic: "box", desc: "Os mods do Império" },
   ] },
-  { href: "recrutamento.html", id: "recrutamento", nome: "Recrutamento", ic: "flag", cta: true },
+  { href: "recrutamento.html", id: "recrutamento", nome: "Recrutamento", ic: "flag" },
 ];
 const PAGINAS = NAV.flatMap(n => n.sub || [n]);
 
@@ -41,7 +41,6 @@ const I = {
   shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
   users: '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/>',
   flame: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
-  grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/>',
   chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/>',
   box: '<path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/>',
@@ -147,26 +146,18 @@ const fraco = tocavel || (navigator.hardwareConcurrency || 8) <= 4 || (navigator
 function montarMolde(pagina) {
   const ativo = n => n.id === pagina || (n.sub || []).some(x => x.id === pagina);
   const item = n => n.sub
-    ? `<div class="dd${ativo(n) ? " on" : ""}"><button class="ml" aria-haspopup="true" aria-expanded="false">${svg(n.ic)}${n.nome}${svg("down", "width:14px;height:14px")}</button>
+    ? `<div class="dd${ativo(n) ? " on" : ""}"><button class="ml" aria-haspopup="true" aria-expanded="false">${n.nome}${svg("down", "width:14px;height:14px")}</button>
         <div class="ddm">${n.sub.map(x => `<a href="${x.href}"${x.id === pagina ? ' class="on" aria-current="page"' : ""}><span class="di">${svg(x.ic)}</span><span><b>${x.nome}</b><small>${x.desc}</small></span></a>`).join("")}</div></div>`
-    : `<a class="ml${ativo(n) ? " on" : ""}" href="${n.href}"${ativo(n) ? ' aria-current="page"' : ""}>${svg(n.ic)}${n.nome}</a>`;
+    : `<a class="ml${ativo(n) ? " on" : ""}" href="${n.href}"${ativo(n) ? ' aria-current="page"' : ""}>${n.nome}</a>`;
 
   const nav = document.createElement("header"); nav.className = "nav";
   nav.innerHTML = `<div class="wrap">
     <a href="index.html" class="brand"><img src="icon.png" alt=""><div><span>IML</span><small>IMPÉRIO</small></div></a>
-    <nav class="menu" id="menu"><span class="ind" aria-hidden="true"></span>${NAV.filter(n => !n.cta).map(item).join("")}</nav>
+    <nav class="menu" id="menu"><span class="ind" aria-hidden="true"></span>${NAV.map(item).join("")}</nav>
     <a class="dpill" id="navDiscord" target="_blank" rel="noopener"><span class="dot"></span>${svg("chat")}<span class="onl">Discord</span></a>
-    <a class="btn btn-gold btn-sm navcta${pagina === "recrutamento" ? " on" : ""}" href="recrutamento.html">${svg("flag")}Entrar na IML</a>
-  </div>`;
+    <button class="burger" id="burger" aria-label="Abrir menu" aria-expanded="false"><i></i><i></i><i></i></button>
+  </div><div class="prog" id="prog"></div>`;
   document.body.prepend(nav);
-  document.body.insertAdjacentHTML("afterbegin", '<div class="prog" id="prog"></div>');
-
-  // barra de abas no celular
-  const abas = [["index.html", "inicio", "Início", "home"], ["hierarquia.html", "hierarquia", "Clã", "crown"], ["conquistas.html", "conquistas", "Conquistas", "trophy"], ["tiers.html", "tiers", "Tiers", "sword"]];
-  const tab = document.createElement("nav"); tab.className = "tabbar"; tab.setAttribute("aria-label", "Navegação rápida");
-  tab.innerHTML = abas.map(([h, id, n, ic]) => `<a href="${h}"${id === pagina ? ' class="on" aria-current="page"' : ""}>${svg(ic)}<span>${n}</span></a>`).join("")
-    + `<button id="burger" aria-label="Abrir menu" aria-expanded="false"${abas.some(a => a[1] === pagina) ? "" : ' class="on"'}><span class="bg3"><i></i><i></i><i></i></span><span>Menu</span></button>`;
-  document.body.appendChild(tab);
 
   const gav = document.createElement("div"); gav.className = "drawer"; gav.id = "drawer";
   gav.innerHTML = `<div class="dpanel">
@@ -294,10 +285,10 @@ function efeitos() {
 
 function inclinar() {
   if (reduz || tocavel) return;
-  document.querySelectorAll(".bento, .feat, .acard, .rule, .mod, .fleet, .step, .best, .cta, .rank, .pcard, .track, .tl-card").forEach(el => {
+  document.querySelectorAll(".feat, .acard, .rule, .mod, .fleet, .step, .best, .cta, .rank, .pcard, .track, .tl-card").forEach(el => {
       if (el.dataset.tilt) return; el.dataset.tilt = 1; el.classList.add("tilt");
       el.insertAdjacentHTML("beforeend", '<i class="shine" aria-hidden="true"></i>');
-      const forte = el.matches(".rank, .cta, .best, .track, .b-big") ? 2.5 : 6;
+      const forte = el.matches(".rank, .cta, .best, .track") ? 2.5 : 7;
       let raf = 0;
       el.addEventListener("pointermove", e => {
         if (raf) return; raf = requestAnimationFrame(() => raf = 0);
