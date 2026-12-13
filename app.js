@@ -57,7 +57,8 @@ const I = {
   down: '<path d="M6 9l6 6 6-6"/>',
   left: '<path d="M15 6l-6 6 6 6"/>',
   right: '<path d="M9 6l6 6-6 6"/>',
-  pause: '<path d="M7 4h4v16H7zM13 4h4v16h-4z" fill="currentColor"/>',
+  pause: '<path class="pz" d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z" fill="currentColor" stroke="none" rx="1"/>',
+  mute: '<path d="M4 9h4l5-4v14l-5-4H4zM22 9l-6 6M16 9l6 6"/>',
   vol: '<path d="M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/>',
   zoom: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/>',
 };
@@ -683,7 +684,11 @@ R.musicas = () => {
   $("#bPrev").onclick = () => { if (au.currentTime > 3) au.currentTime = 0; else tocar(atual - 1); };
   $("#bNext").onclick = () => tocar(atual + 1);
   $("#bRep").onclick = () => { repetir = !repetir; $("#bRep").classList.toggle("on", repetir); };
-  $("#vol").oninput = e => au.volume = +e.target.value;
+  let ultVol = .8;
+  const setVol = v => { au.volume = v; au.muted = v === 0; const r = $("#vol"); r.value = v; r.style.setProperty("--v", v * 100 + "%"); $("#vpct").textContent = Math.round(v * 100) + "%"; $("#bMute").innerHTML = svg(v === 0 ? "mute" : "vol"); $("#bMute").classList.toggle("on", v === 0); };
+  $("#vol").oninput = e => { setVol(+e.target.value); if (+e.target.value) ultVol = +e.target.value; };
+  $("#bMute").onclick = () => setVol(au.volume > 0 && !au.muted ? 0 : ultVol || .8);
+  setVol(.8);
   $("#prog2").onclick = e => { if (!au.duration) return; const r = e.currentTarget.getBoundingClientRect(); au.currentTime = (e.clientX - r.left) / r.width * au.duration; };
   ["play", "pause"].forEach(ev => au.addEventListener(ev, marcar));
   au.addEventListener("ended", () => { if (repetir) { au.currentTime = 0; au.play(); } else if (atual < ms.length - 1) tocar(atual + 1); else marcar(); });
