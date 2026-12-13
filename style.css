@@ -944,3 +944,6 @@ body::before { display: none !important; }
 .rank2 .lider.full h3 { font-size: 30px; text-overflow: clip; }
 @media (max-width: 1000px) { .mgrid3 .lider.full { width: calc(50% - 10px); } }
 @media (max-width: 760px) { .mgrid3 .lider.full { width: 100%; } }
+.lider.full h3 { color: #fff; font-size: 30px; white-space: nowrap; overflow: hidden; max-width: 100%; display: block; }
+.lider.full .lver { margin-top: 10px; }
+#ranks .mgrid3 { max-width: 980px; margin: 0 auto; }

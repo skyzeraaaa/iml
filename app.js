@@ -369,28 +369,18 @@ R.inicio = () => {
 R.hierarquia = () => {
   const doCargo = c => D.membros.filter(m => (m.cargo || "").trim().toLowerCase() === c.nome.trim().toLowerCase());
   const lid = D.cargos.filter(c => /imperador/i.test(c.nome));
-  const resto = D.cargos.filter(c => !lid.includes(c));
   const nRec = D.membros.filter(m => m.recruta).length;
   $("#hstats").innerHTML = [[D.membros.length - nRec, "membros oficiais", "users"], [nRec, "recrutas em teste", "flag"], [D.cargos.length, "cargos", "crown"], [D.frotas.length, "frotas", "shield"]]
     .map(([n, l, ic]) => `<div class="hst"><span class="hi">${svg(ic)}</span><b data-count="${n}">0</b><span>${l}</span></div>`).join("");
-  const lideres = lid.flatMap(c => doCargo(c).map(m => ({ m, c })));
-  $("#lideres").innerHTML = lideres.map(({ m, c }) => `<a class="lider reveal" href="perfil.html?nick=${encodeURIComponent(m.nick)}" style="--c:${esc(c.cor || "#E10600")}">
+  // todos os membros num cartão só, na ordem dos cargos
+  const todos = D.cargos.flatMap(c => doCargo(c).map(m => ({ m, c })));
+  $("#lideres").innerHTML = "";
+  $("#ranks").innerHTML = `<div class="mgrid3">${todos.map(({ m, c }) => `<a class="lider full reveal" href="perfil.html?nick=${encodeURIComponent(m.nick)}" style="--c:${esc(c.cor || "#E10600")}">
       <div class="lbody"><img src="${bodyImg(m.nick)}" alt="" loading="lazy" onerror="this.src='${head(m.nick, 160)}'"></div>
-      <div class="linfo"><span class="cargo" style="--c:${esc(c.cor || "#E10600")}">${svg("crown", "width:14px;height:14px")}${esc(c.nome)}</span>
+      <div class="linfo"><span class="cargo" style="--c:${esc(c.cor || "#E10600")}">${svg(lid.includes(c) ? "crown" : m.recruta ? "flag" : "shield", "width:14px;height:14px")}${esc(c.nome)}</span>
         <h3>${esc(m.nick)}</h3><p class="ldisc">${m.discord ? "@" + esc(clean(m.discord)) : ""} ${plat(m.plataforma)}</p>
-        <p class="ldesc">${esc(c.descricao)}</p><span class="lver">Ver perfil${svg("right", "width:15px;height:15px")}</span></div></a>`).join("");
-  const mcard = (m, c) => `<a class="lider full" href="perfil.html?nick=${encodeURIComponent(m.nick)}" style="--c:${esc(c.cor || "#E10600")}">
-      <div class="lbody"><img src="${bodyImg(m.nick)}" alt="" loading="lazy" onerror="this.src='${head(m.nick, 160)}'"></div>
-      <div class="linfo"><span class="cargo" style="--c:${esc(c.cor || "#E10600")}">${svg(m.recruta ? "flag" : "shield", "width:14px;height:14px")}${esc(m.recruta ? "Recruta" : c.nome)}</span>
-        <h3>${esc(m.nick)}</h3><p class="ldisc">${m.discord ? "@" + esc(clean(m.discord)) : ""} ${plat(m.plataforma)}</p>
-        <span class="lver">Ver perfil${svg("right", "width:15px;height:15px")}</span></div></a>`;
-  $("#ranks").innerHTML = resto.map(c => {
-    const ms = doCargo(c), n = D.cargos.indexOf(c) + 1;
-    return `<div class="rank2 reveal" style="--c:${esc(c.cor || "#E10600")}"><div class="rhead"><div class="rline"><span class="rnum">${String(n).padStart(2, "0")}</span>
-      <h3>${esc(c.nome)}</h3><span class="cnt">${ms.length} ${ms.length === 1 ? "membro" : "membros"}</span></div><p>${esc(c.descricao)}</p></div>
-      ${ms.length ? `<div class="mgrid3">${ms.map(m => mcard(m, c)).join("")}</div>` : '<p class="empty">Ninguém aqui ainda.</p>'}</div>`;
-  }).join("");
-  const caber = () => document.querySelectorAll(".rank2 .lider.full h3").forEach(h => { h.style.fontSize = ""; let f = parseFloat(getComputedStyle(h).fontSize); while (h.scrollWidth > h.clientWidth && f > 15) { f -= 1; h.style.fontSize = f + "px"; } });
+        <p class="ldesc">${esc(c.descricao)}</p><span class="lver">Ver perfil${svg("right", "width:15px;height:15px")}</span></div></a>`).join("")}</div>`;
+  const caber = () => document.querySelectorAll(".lider.full h3").forEach(h => { h.style.fontSize = ""; let f = parseFloat(getComputedStyle(h).fontSize); while (h.scrollWidth > h.clientWidth && f > 15) { f -= 1; h.style.fontSize = f + "px"; } });
   caber(); addEventListener("resize", caber); if (document.fonts) document.fonts.ready.then(caber);
   $("#fleets").innerHTML = D.frotas.map((f, i) => {
     const ms = D.membros.filter(m => (m.frota || "").trim().toLowerCase() === f.nome.trim().toLowerCase());
