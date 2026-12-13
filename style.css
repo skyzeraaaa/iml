@@ -826,3 +826,12 @@ body::before { display: none !important; }
 .menu a.on::after, .menu .ml.on::after, .menu .dd.on > .ml::after { background: #E10600 !important; box-shadow: none !important; }
 .nav::after, footer::before { background: linear-gradient(90deg, transparent, #5A0000 15%, #E10600 50%, #5A0000 85%, transparent) !important; }
 .feat .fi, .perk .pi, .mod .mi, .di, .pfrota .fi, .tl-dot { color: #FF3B30 !important; }
+
+/* ícones em amarelo alaranjado; marca: IML vermelho, Império branco */
+.feat .fi, .perk .pi, .mod .mi, .di, .pfrota .fi, .tl-dot, .title .spark, .ptitle .ic { color: #FFA41B !important; }
+.feat .fi, .perk .pi, .mod .mi, .di, .pfrota .fi { border-color: rgba(255,164,27,.4) !important; background: rgba(255,164,27,.1) !important; }
+.tl-dot { border-color: #FFA41B !important; box-shadow: 0 0 0 5px rgba(255,164,27,.12) !important; }
+.brand span, .fbrand span, .dhead b { color: #E10600 !important; }
+.brand small, .dhead small { color: #FFFFFF !important; }
+.fbrand div { color: #FFFFFF; }
+.pi-on { color: #FFA41B !important; border-color: rgba(255,164,27,.4) !important; background: rgba(255,164,27,.1) !important; }
