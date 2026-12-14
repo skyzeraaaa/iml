@@ -602,6 +602,7 @@ R.perfil = () => {
         ${m.discord ? `<span>${svg("chat", "width:16px;height:16px")}@${esc(clean(m.discord))}</span>` : ""}
         ${m.entrada ? `<span>${svg("clock", "width:16px;height:16px")}${esc(desde(m, true))}</span>` : ""}
         ${frota ? `<span>${svg("flag", "width:16px;height:16px")}${esc(m.funcao || "Membro")} da ${esc(frota.nome)}</span>` : ""}
+        ${m.sa ? `<a class="sa-link" href="https://sapvp.com/u/${encodeURIComponent(clean(m.nick))}" target="_blank" rel="noopener">${svg("trophy", "width:16px;height:16px")}#${m.sa.geral} no ranking geral da SA PvP</a>` : ""}
       </div>
       <div class="pp-stats">
         <div><b data-count="${total(m)}">0</b><small>Pontos de tier</small></div>
@@ -613,7 +614,7 @@ R.perfil = () => {
 
   $("#perfil").innerHTML = `
     <div class="pp-grid">
-      <div class="pp-card reveal"><h3>${svg("sword")}Tiers de PvP<span class="pp-sub">${modos.length} de ${MODOS.length} modos</span></h3>
+      <div class="pp-card reveal"><h3>${svg("sword")}Tiers de PvP<span class="pp-sub">${modos.length} de ${MODOS.length} modos</span></h3>${m.sa ? saSelo() : ""}
         <div class="mgrid">${MODOS.map(x => `<div class="mcell${pts(m[x.key]) ? " has" : ""}"><span>${x.nome}</span>${tier(m[x.key], "")}</div>`).join("")}</div>
         <a class="pp-link" href="tiers.html">Ver o ranking completo${svg("right", "width:14px;height:14px")}</a></div>
       <div class="pp-card reveal"><h3>${svg("crown")}Cargo e frota</h3>
@@ -811,13 +812,44 @@ R.historia = () => {
   addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; enche(); }); } }, { passive: true }); enche();
 };
 
+/* ---------- tiers ao vivo da SA PvP ---------- */
+const SA_API = "https://www.sapvp.com/api/players/search/nickname?name=";
+const SA_TIER = { 1: "LT5", 2: "HT5", 3: "LT4", 4: "HT4", 5: "LT3", 6: "HT3", 7: "LT2", 8: "HT2", 9: "LT1", 10: "HT1" };
+let SA = { ok: false, t: 0 };
+async function sincronizarSA() {
+  let cache = null;
+  try { cache = JSON.parse(sessionStorage.getItem("iml_sa") || "null"); } catch (e) {}
+  let dados = cache && Date.now() - cache.t < 600000 ? cache : null;
+  if (!dados) {
+    const lista = await Promise.all(D.membros.map(m => fetch(SA_API + encodeURIComponent(clean(m.nick)))
+      .then(r => r.ok ? r.json() : null).then(j => { const p = Array.isArray(j) ? j[0] : j; return p && String(p.nickname || "").toLowerCase() === clean(m.nick).toLowerCase() ? p : null; })
+      .catch(() => undefined)));
+    if (lista.every(x => x === undefined)) return false;
+    dados = { t: Date.now(), p: {} };
+    D.membros.forEach((m, i) => { if (lista[i]) dados.p[m.nick.toLowerCase()] = lista[i]; });
+    try { sessionStorage.setItem("iml_sa", JSON.stringify(dados)); } catch (e) {}
+  }
+  D.membros.forEach(m => {
+    const p = dados.p[m.nick.toLowerCase()]; if (!p) return;
+    MODOS.forEach(x => { delete m[x.key]; });
+    (p.rankings || []).forEach(r => { const k = String(r.tierList || "").toLowerCase(); if (MODOS.some(x => x.key === k) && SA_TIER[r.tier] && !r.restricted) m[k] = SA_TIER[r.tier]; });
+    m.sa = { geral: p.overall, pontos: p.points, uuid: p.uuid };
+  });
+  SA = { ok: true, t: dados.t };
+  return true;
+}
+const comTempo = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(false), ms))]);
+const saSelo = () => SA.ok ? `<div class="sa-selo"><span class="dot"></span>Tiers ao vivo da <a href="https://sapvp.com/ranking" target="_blank" rel="noopener">SA PvP</a><small>atualizado ${new Date(SA.t).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</small></div>` : "";
+
 /* ---------- início ---------- */
-(function iniciar() {
+(async function iniciar() {
   const pagina = document.body.dataset.page;
   montarMolde(pagina);
   D = preparar(DADOS);
   ["#navDiscord", "#footDiscord", "#drawerDiscord"].forEach(s => { const a = $(s); if (a) a.href = D.discord; });
   document.querySelectorAll("[data-discord]").forEach(a => a.href = D.discord);
+  if (pagina === "tiers" || pagina === "perfil") { try { await comTempo(sincronizarSA(), 3500); } catch (e) {} }
   try { (R[pagina] || (() => {}))(); } catch (e) { console.error(e); }
+  if (pagina === "tiers" && $("#tstats")) $("#tstats").insertAdjacentHTML("beforebegin", saSelo());
   animar(); efeitos(); discordOnline();
 })();

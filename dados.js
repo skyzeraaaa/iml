@@ -15,6 +15,9 @@
      ou um texto, como "Desde a aliança".
    - tiers: crystal, sword, mace, axe, netherite_pot, smp, uhc, cart
      com HT1, LT1, HT2, LT2, HT3, LT3, HT4, LT4, HT5 ou LT5.
+     Os tiers agora vêm sozinhos da SA PvP (sapvp.com) pelo nick.
+     Os daqui só são usados se a SA PvP estiver fora do ar
+     ou se o jogador não estiver cadastrado lá.
    Conquistas:
    - data: "2026-12-06 18:26"
    - membros: nicks separados por vírgula.

@@ -1348,3 +1348,12 @@ body.saindo { opacity: 0; transition: opacity .09s ease; }
 .lbox.sync .ll.agora { color: #fff; font-weight: 800; background: rgba(225,6,0,.16); transform: scale(1.03); box-shadow: inset 3px 0 0 #E10600; }
 .letra .pp-sub { margin-left: 8px; text-transform: none; }
 @media (max-width: 760px) { .lbox.sync { max-height: 360px; font-size: 15px; padding: 60px 18px; } .letra .pp-sub { display: none; } }
+
+/* selo de tiers ao vivo */
+.sa-selo { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 auto 18px; width: fit-content; padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #E8D6D6; background: rgba(0,0,0,.4); border: 1px solid rgba(59,234,122,.3); }
+.sa-selo .dot { display: block; width: 8px; height: 8px; }
+.sa-selo a { color: #fff; text-decoration: underline; text-decoration-color: rgba(225,6,0,.7); text-underline-offset: 3px; }
+.sa-selo small { color: var(--muted); font-weight: 600; }
+.pp-card .sa-selo { margin: -4px 0 14px; justify-content: flex-start; }
+.sa-link { display: inline-flex; align-items: center; gap: 7px; color: #fff; text-decoration: underline; text-decoration-color: rgba(225,6,0,.6); text-underline-offset: 3px; }
+.sa-link .ic { color: #FFA41B; }
