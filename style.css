@@ -1335,3 +1335,16 @@ body.saindo { opacity: 0; transition: opacity .09s ease; }
 .phero h1 { animation-delay: .05s; } .phero p { animation-delay: .1s; }
 .reveal.in { animation-duration: .6s; }
 @media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }
+
+/* letra que acompanha a música */
+.lbox { position: relative; max-width: 820px; margin: 0 auto; padding: 24px 26px; border-radius: 18px; background: rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.06); font: 500 16px/1.9 Inter; color: #D9C4C4; }
+.lbox span { display: block; }
+.lbox .lv { height: 14px; }
+.lbox .lsec { margin-top: 6px; font-family: "Lilita One"; font-size: 13px; letter-spacing: .5px; text-transform: uppercase; color: #FF4A3D; }
+.lbox.sync { max-height: 440px; overflow-y: auto; scrollbar-width: thin; mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent); -webkit-mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent); padding: 80px 26px; }
+.lbox.sync .ll { cursor: pointer; padding: 2px 10px; margin: 0 -10px; border-radius: 8px; transition: color .25s, background .25s, transform .25s; transform-origin: left center; }
+.lbox.sync .ll:hover { background: rgba(255,255,255,.05); color: #fff; }
+.lbox.sync .ll.foi { color: #8A7070; }
+.lbox.sync .ll.agora { color: #fff; font-weight: 800; background: rgba(225,6,0,.16); transform: scale(1.03); box-shadow: inset 3px 0 0 #E10600; }
+.letra .pp-sub { margin-left: 8px; text-transform: none; }
+@media (max-width: 760px) { .lbox.sync { max-height: 360px; font-size: 15px; padding: 60px 18px; } .letra .pp-sub { display: none; } }

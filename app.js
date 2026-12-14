@@ -686,7 +686,19 @@ R.musicas = () => {
   const ms = D.musicas;
   if (!ms.length) { $("#tracks").innerHTML = '<p class="empty">Nenhuma música ainda.</p>'; return; }
   const au = new Audio(); au.preload = "metadata";
-  let atual = 0, ctx = null, an = null, dados = null, repetir = false;
+  let atual = 0, ctx = null, an = null, dados = null, repetir = false, linhas = [], ultLinha = -1;
+  // letra que acompanha a música (karaokê)
+  const karaoke = () => {
+    requestAnimationFrame(karaoke);
+    if (!linhas.length || au.paused) return;
+    const tt = au.currentTime + .15; let i = -1;
+    for (let j = 0; j < linhas.length; j++) { if (+linhas[j].dataset.t <= tt) i = j; else break; }
+    if (i === ultLinha) return; ultLinha = i;
+    linhas.forEach((el, j) => { el.classList.toggle("agora", j === i); el.classList.toggle("foi", j < i); });
+    const box = $("#lbox"), el = linhas[i];
+    if (box && el) box.scrollTo({ top: el.offsetTop - box.clientHeight / 2 + el.clientHeight / 2, behavior: reduz ? "auto" : "smooth" });
+  };
+  requestAnimationFrame(karaoke);
   const fmt = t => isFinite(t) ? `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}` : "0:00";
   $("#ntot").textContent = ms.length;
   $("#tracks").innerHTML = ms.map((m, i) => `<div class="trk reveal" data-i="${i}" tabindex="0">
@@ -716,7 +728,19 @@ R.musicas = () => {
     const m = ms[atual];
     $("#nowT").textContent = m.titulo; $("#nowS").textContent = m.descricao || "IML";
     $("#plCover").src = m.capa || "emblema.jpg";
-    $("#letra").innerHTML = m.letra ? `<h3 class="ptitle">${svg("music")}Letra</h3><pre>${esc(m.letra)}</pre>` : "";
+    if (!m.letra) { $("#letra").innerHTML = ""; linhas = []; return; }
+    let k = 0;
+    const html = m.letra.split("\n").map(l => {
+      const t = l.trim();
+      if (!t) return '<span class="lv"></span>';
+      if (/^\[.*\]$/.test(t)) return `<span class="lsec">${esc(t.slice(1, -1))}</span>`;
+      const tm = m.tempos ? m.tempos[k] : null; k++;
+      return `<span class="ll"${tm != null ? ` data-t="${tm}"` : ""}>${esc(l)}</span>`;
+    }).join("");
+    $("#letra").innerHTML = `<h3 class="ptitle">${svg("music")}Letra${m.tempos ? '<span class="pp-sub">acompanha a música • clique numa linha para pular</span>' : ""}</h3><div class="lbox${m.tempos ? " sync" : ""}" id="lbox">${html}</div>`;
+    linhas = [...document.querySelectorAll("#lbox .ll[data-t]")];
+    linhas.forEach(el => el.onclick = () => { if (atual !== ms.indexOf(m) || !au.src) tocar(ms.indexOf(m)); au.currentTime = +el.dataset.t; if (au.paused) au.play(); });
+    ultLinha = -1;
   };
   const marcar = () => {
     const toc = !au.paused;
