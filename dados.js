@@ -50,7 +50,7 @@ const DADOS = {
   ],
 
   Membros: [
-    { nick: "Skyzeraaaa", entrada: "Fundador", discord: "skyzeraaaa", plataforma: "PC", cargo: "Imperador", frota: "Primeira Frota", funcao: "Comandante", sword: "HT5" },
+    { nick: "Skyzeraaaa", entrada: "Fundador", discord: "skyzeraaaa", plataforma: "PC", cargo: "Imperador", frota: "Primeira Frota", funcao: "Comandante", sword: "HT5", axe: "HT5" },
     { nick: "LunnyZxzz_", entrada: "2026-02-08", discord: "lukezxzz_", plataforma: "PC Bomba", cargo: "Vice-Imperador", frota: "Primeira Frota", funcao: "Membro", sword: "HT5", crystal: "LT4", axe: "LT4", smp: "LT5", netherite_pot: "LT5", mace: "LT5", uhc: "LT5" },
     { nick: "ryzyoz", entrada: "Desde a aliança", discord: "ryzyoz", plataforma: "PC", cargo: "Sugas (Clã Aliado)", frota: "Primeira Frota", funcao: "Comandante", sword: "HT5" },
     { nick: "LochyXx", entrada: "Desde a aliança", discord: "lochyxx", plataforma: "PC", cargo: "Sugas (Clã Aliado)", frota: "Primeira Frota", funcao: "Membro" },
