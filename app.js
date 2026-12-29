@@ -99,7 +99,7 @@ function parseData(s) {
 const fmtData = d => d ? d.toLocaleDateString("pt-BR") + " às " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "";
 
 /* ---------- pedaços reaproveitados ---------- */
-const plat = p => p ? `<span class="plat plat-${esc(String(p).trim().replace(/\s+/g, "-"))}">${esc(p)}</span>` : "";
+const plat = () => ""; // a plataforma (PC, PC Bomba, Pojav) não aparece mais no site
 const person = m => `<${m.cargo !== undefined ? `a href="perfil.html?nick=${encodeURIComponent(m.nick)}"` : "div"} class="person"><div class="ava"><img src="${head(m.nick, 80)}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${esc((clean(m.nick)[0] || "?").toUpperCase())}'))"></div><div class="pname"><span>${esc(m.nick)} ${plat(m.plataforma)}${m.recruta ? ' <span class="rec">Recruta</span>' : ""}</span>${m.discord ? `<small>@${esc(clean(m.discord))}</small>` : ""}${m._desde && m.entrada ? `<small class="desde">${svg("clock", "width:11px;height:11px")}${esc(desde(m))}</small>` : ""}</div></${m.cargo !== undefined ? "a" : "div"}>`;
 const desde = (m, longo) => {
   if (!m.entrada) return "";
