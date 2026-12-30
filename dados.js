@@ -67,6 +67,7 @@ const DADOS = {
     { nick: "Shark_01", entrada: "2026-12-05", discord: "shark_44.", cargo: "Membros" },
     { nick: "prozim0", entrada: "2026-12-14", discord: "kuchta0344", cargo: "Membros" },
     { nick: "RaposaZonaLeste", entrada: "2026-12-29", discord: "rapodexhanxd0", cargo: "Recrutas" },
+    { nick: "Inc0gnita06", entrada: "2026-12-30", discord: "kakashiplay02", cargo: "Recrutas" },
   ],
 
   Frotas: [
