@@ -68,7 +68,7 @@ const DADOS = {
     { nick: "DjThomasShelby", entrada: "2026-05-17", discord: "lgtizofx_", cargo: "Confiáveis" },
     { nick: "sr_lobodri", entrada: "2026-05-02", discord: "test_feijao", cargo: "Confiáveis", frota: "Terceira Frota", funcao: "Comandante" },
     { nick: "Itz_Castiel", entrada: "2026-10-04", discord: "thzin0008__77972", cargo: "Membros" },
-    { nick: "Cekso", entrada: "2026-11-26", discord: "nerier_", cargo: "Membros" },
+    { nick: "Cekso", entrada: "2026-11-26", discord: ".negarei", cargo: "Membros" },
     { nick: "Shark_01", entrada: "2026-12-05", discord: "shark_44.", cargo: "Membros" },
     { nick: "prozim0", entrada: "2026-12-14", discord: "kuchta0344", cargo: "Membros" },
     { nick: "RaposaZonaLeste", entrada: "2026-12-29", discord: "rapodexhanxd0", cargo: "Recrutas" },
