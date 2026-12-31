@@ -60,6 +60,7 @@ const DADOS = {
     { nick: "HuginXV", discord: "hugin_great", cargo: "Sugas (Clã Aliado)" },
     { nick: "ApolloArtc", discord: "apollindinhu", cargo: "Sugas (Clã Aliado)" },
     { nick: "1248124", discord: "1248124_", cargo: "Sugas (Clã Aliado)" },
+    { nick: "kirqhuu", discord: "kirqhuu.", cargo: "Sugas (Clã Aliado)" },
     { nick: "lenyndocapa", discord: "porque0496", cargo: "Capitães", frota: "Segunda Frota", funcao: "Comandante" },
     { nick: "dark_trind", entrada: "2026-06-06", discord: "darak2_", cargo: "Confiáveis" },
     { nick: "Gatozedo", entrada: "Desde a fundação", discord: ".gatozedo", cargo: "Capitães" },
