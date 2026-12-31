@@ -414,7 +414,7 @@ R.hierarquia = () => {
   const caber = () => document.querySelectorAll(".lider.full h3").forEach(h => { h.style.fontSize = ""; let f = parseFloat(getComputedStyle(h).fontSize); while (h.scrollWidth > h.clientWidth && f > 15) { f -= 1; h.style.fontSize = f + "px"; } });
   caber(); addEventListener("resize", caber); if (document.fonts) document.fonts.ready.then(caber);
   $("#fleets").innerHTML = D.frotas.map((f, i) => {
-    const ms = D.membros.filter(m => (m.frota || "").trim().toLowerCase() === f.nome.trim().toLowerCase());
+    const ms = D.membros.filter(m => (m.frota || "").trim().toLowerCase() === f.nome.trim().toLowerCase()).sort((a, b) => ordemCargo(a) - ordemCargo(b)); // cargo mais alto primeiro
     const cmd = ms.filter(m => /comand/i.test(m.funcao || "")), mem = ms.filter(m => !/comand/i.test(m.funcao || ""));
     return `<div class="fleet reveal"><div class="n">${String(i + 1).padStart(2, "0")}</div><div><div class="ap">${esc(f.apelido)}</div><h3>${esc(f.nome)}</h3></div>
       <p class="quote">${esc(f.missao)}</p><div><h4>${cmd.length > 1 ? "Comandantes" : "Comandante"}</h4>${people(cmd)}</div><div><h4>Membros</h4>${people(mem)}</div></div>`;
