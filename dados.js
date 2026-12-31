@@ -57,7 +57,7 @@ const DADOS = {
     { nick: "LunnyZxzz_", entrada: "2026-02-08", discord: "lukezxzz_", cargo: "Vice-Imperador", frota: "Primeira Frota", funcao: "Membro", sword: "HT5", crystal: "LT4", axe: "LT4", smp: "LT5", netherite_pot: "LT5", mace: "LT5", uhc: "LT5" },
     { nick: "ryzyoz", entrada: "Desde a aliança", discord: "ryzyoz", cargo: "Sugas (Clã Aliado)", frota: "Primeira Frota", funcao: "Comandante", sword: "HT5" },
     { nick: "LochyXx", entrada: "Desde a aliança", discord: "lochyxx", cargo: "Sugas (Clã Aliado)", frota: "Primeira Frota", funcao: "Membro" },
-    { nick: "Hugin", discord: "hugin_great", cargo: "Sugas (Clã Aliado)" },
+    { nick: "HuginXV", discord: "hugin_great", cargo: "Sugas (Clã Aliado)" },
     { nick: "ApolloArtc", discord: "apollindinhu", cargo: "Sugas (Clã Aliado)" },
     { nick: "1248124", discord: "1248124_", cargo: "Sugas (Clã Aliado)" },
     { nick: "lenyndocapa", discord: "porque0496", cargo: "Capitães", frota: "Segunda Frota", funcao: "Comandante" },
